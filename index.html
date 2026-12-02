@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>higsmake · 힉스필드 영상 쇼츠 작업실</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="rec"></span>higsmake</a>
+    <nav><a href="#shorts">완성된 쇼츠</a><a href="docs/SCRIPT_RULES.md" target="_blank">제작 규칙</a></nav>
+  </header>
+
+  <section class="hero">
+    <div class="glow" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">메타AI 연예 소식 → 제미나이 100만 쇼츠 프롬프트 → Claude 대본 → 힉스필드 magi-2 → AI 음악</span>
+        <h1>오늘 뜬 연예 소식을<br><span class="hl">힉스필드 영상</span>으로 30초 쇼츠로.</h1>
+        <p class="lead">쇼츠 만들기를 누르면 Paseo로 Claude가 실행돼 메타AI에서 인스타그램·스레드에 뜨는 한국 연예 소식을 받고, 제미나이에게 조회수 100만 이상 쇼츠의 구성과 영상 프롬프트를 받아, Claude가 사실을 확인하며 대본을 쓰고 프롬프트를 고칩니다. ego 브라우저의 힉스필드 magi-2로 장면 클립을 만들고, AI 음악·내레이션·자막을 입혀 30초 세로 영상으로 완성합니다.</p>
+        <div class="make">
+          <input id="topic" placeholder="주제 힌트 (비우면 오늘 인스타·스레드에서 뜨는 연예 소식에서 자동 선정)" maxlength="200">
+          <button id="btnMake" class="btn-make">🎬 쇼츠 만들기</button>
+        </div>
+        <div class="variant" id="variant" aria-live="polite">
+          <div class="v-head"><b>🧬 이번 생성 버전 <span id="vNum">v–</span></b>
+            <button type="button" class="btn v-roll" id="btnRoll" title="고정하지 않은 항목을 다시 뽑아요">🎲 다시 뽑기</button></div>
+          <div class="v-grid" id="vGrid"></div>
+          <div class="hint">매번 최근 쇼츠와 겹치지 않게 <b>주제 형식 · 힉스필드 영상 룩 · 자막 스타일 · AI 음악 · 목소리 · 클립 수</b>를 바꿔요. 항목을 골라 고정할 수도 있어요.</div>
+        </div>
+        <div class="hint" id="makeHint" style="margin-top:8px">Paseo 연결 확인 중…</div>
+        <ol class="pipeline" id="pipeline">
+          <li style="--i:0" data-s="topic"><b>①</b>연예 소식 (메타AI)</li>
+          <li style="--i:1" data-s="scripting"><b>②</b>100만 쇼츠 프롬프트·대본</li>
+          <li style="--i:2" data-s="visuals"><b>③</b>힉스필드 magi-2</li>
+          <li style="--i:3" data-s="voice"><b>④</b>AI 음악·내레이션</li>
+          <li style="--i:4" data-s="rendering"><b>⑤</b>클립 편집·렌더</li>
+          <li style="--i:5" data-s="reviewing"><b>⑥</b>평가·등록</li>
+          <li style="--i:6" data-s="uploading"><b>⑦</b>올리기</li>
+        </ol>
+        <div class="jobs" id="jobs"></div>
+      </div>
+      <div class="phone" id="heroPhone"><div class="ph">아직 만든 쇼츠가 없어요</div></div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section class="block" id="shorts">
+      <div class="sec-head"><h2>완성된 쇼츠</h2><span id="count"></span></div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <footer>higsmake · 로컬 작업실 — AI 영상에는 'AI 생성' 표시가 들어가고 실존 인물 얼굴은 만들지 않습니다 · — 영상 파일은 이 PC에만 있고, 올리기는 버튼을 눌렀을 때만 합니다</footer>
+  <div class="toast" id="toast"></div>
+  <script src="assets/common.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
