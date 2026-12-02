@@ -1,3 +1,56 @@
 {
-  "shorts": []
+  "shorts": [
+    {
+      "slug": "2026-12-02-ai-singer-music-show-win",
+      "title": "앨범 0점인데 음방 1위…AI 가수 논쟁 30초 정리",
+      "topic": "AI 가수 머무르, SBS 인기가요 1위…AI 음원 음악방송 1위 자격 논쟁",
+      "date": "2026-12-02",
+      "category": "연예 뉴스",
+      "accent": "#ffd400",
+      "hook": "앨범 0점, SNS 0점인데 음악방송 1위? 주인공은 AI 가수예요.",
+      "hashtags": [
+        "#shorts",
+        "#AI가수",
+        "#인기가요",
+        "#음방1위",
+        "#연예이슈"
+      ],
+      "scenes": 6,
+      "chars": 229,
+      "duration": 30.0,
+      "visual_mode": "higgsfield",
+      "video": "shorts/2026-12-02-ai-singer-music-show-win/final.mp4",
+      "thumb": "shorts/2026-12-02-ai-singer-music-show-win/thumb.jpg",
+      "uploads": {},
+      "variant": {
+        "version": 1,
+        "angle": "timeline",
+        "look": "stage_glow",
+        "motion": "kinetic",
+        "music": "synthwave",
+        "voice": "hype_m",
+        "route": "magi_all",
+        "accent": "#ffd400",
+        "accent2": "#ff3d00",
+        "clip_budget": 6,
+        "seed": 3693,
+        "music_file": "music/bgm.mp3",
+        "music_start": 1.0,
+        "music_from": "gemini",
+        "voice_used": {
+          "engine": "elevenlabs",
+          "name": "Will - Relaxed Optimist",
+          "model": "eleven_multilingual_v2"
+        }
+      },
+      "variant_labels": {
+        "angle": "타임라인 정리",
+        "look": "콘서트 무대 조명",
+        "motion": "키네틱 타이포",
+        "music": "레트로 신스 116bpm",
+        "voice": "텐션 높은 유튜버(남)",
+        "route": "전 장면 magi-2 (6클립)"
+      }
+    }
+  ]
 }

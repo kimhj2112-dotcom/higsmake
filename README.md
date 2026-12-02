@@ -5,7 +5,7 @@
 1. **메타AI** (ego 브라우저) — 인스타그램 · 스레드에서 뜨는 한국 연예인 소식 7개 + 추천 1개
 2. **제미나이** — 그 주제를 다룬 **조회수 100만 이상 유튜브 쇼츠의 구성**과 장면별 AI 영상 프롬프트
 3. **Claude** — 기사 원문으로 사실 확인 → **30초 대본** 작성 → 제미나이 프롬프트를 장면·룩에 맞게 **힉스필드용으로 수정**
-4. **힉스필드 magi-2** (ego 브라우저, 로그인된 계정) — 장면마다 9:16 클립 생성 → `clips/sceneN.mp4`
+4. **힉스필드 magi-2** — 공식 CLI(`tools/higgs_cli.py`)로 장면마다 9:16 클립 생성 → `clips/sceneN.mp4` (CLI 가 안 되면 ego 브라우저로)
 5. **AI 음악** — 메타AI · 제미나이 음악 생성 → `music/bgm.mp3` (시작 지점 · 페이드 · 말할 때 볼륨 낮춤은 렌더러가 편집)
 6. **렌더** — 힉스필드 클립을 화면 가득 이어 붙이고 제목 · 자막 · 내레이션 · 음악 → **30초 세로 영상(1080×1920)**
 
@@ -25,6 +25,17 @@ ego 브라우저에 **메타AI · 제미나이 · 힉스필드(크레딧 있는 
 | `HIGSMAKE_PROVIDER` | claude | Paseo provider |
 | `HIGSMAKE_MODE` | auto | `default` 면 에이전트가 명령마다 Paseo 앱에서 허가를 묻는다 |
 | `HIGSMAKE_SECONDS` | 30 | 영상 길이 |
+
+## 힉스필드 CLI (한 번만 설정)
+```
+npm install -g @higgsfield/cli
+higgsfield auth login                 # 브라우저에서 「계속」 승인 (웹과 같은 계정 · 같은 크레딧)
+higgsfield workspace list             # → higgsfield workspace set <id>
+python tools/higgs_cli.py status      # 남은 크레딧 · MAGI-2 클립 비용 (9:16 · 5초 · 1080p = 12.5)
+python tools/higgs_cli.py make <slug> --dry-run   # 만들 장면·크레딧 계획만
+python tools/higgs_cli.py make <slug>             # 클립 없는 장면을 한도 안에서 생성 → clips/
+```
+로그인이 풀리면(토큰 만료) `higgsfield auth login` 을 다시 한다. 그동안 에이전트는 ego 브라우저로 만든다.
 
 ## 크레딧 · 안전
 - 힉스필드 **충전·요금제 변경은 하지 않는다.** 편마다 생성 한도(`variant.clip_budget`, 기본 6 · 사이트의 「힉스필드 클립」에서 4 · 3 으로 줄일 수 있음) 안에서, 남은 크레딧으로 가능한 만큼만 만든다. 쓴 크레딧은 `short.json` 의 `higgs_budget` 에 남는다.
@@ -60,6 +71,7 @@ docs/SCRIPT_RULES.md       대본·안전·힉스필드 프롬프트 규칙
 docs/SHORT_SCHEMA.md       short.json 형식
 tools/render.py            클립 편집 · TTS · 음악 · 자막 · mp4
 tools/clips.py             힉스필드 프롬프트표 · 클립 넣기 · 검사
+tools/higgs_cli.py         힉스필드 CLI 로 MAGI-2 클립 생성 · 내려받기 (크레딧·한도 확인)
 tools/variant.py           생성 버전 (주제 형식 · 영상 룩 · 자막 · 음악 · 목소리 · 클립 경로)
 shorts/<slug>/             short.json, higgs_prompts.md, clips/, music/, final.mp4, thumb.jpg, research/
 ```

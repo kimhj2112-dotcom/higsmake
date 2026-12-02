@@ -52,17 +52,33 @@
 4. `variant` (위 JSON 그대로) 를 넣어 `shorts/<slug>/short.json` 저장 (형식: `docs/SHORT_SCHEMA.md`). `accent`·`accent2` 는 variant 값.
 5. `python tools/clips.py sheet <slug>` → `higgs_prompts.md` (사용자가 손으로 다시 만들 때도 쓴다). `--status scripting`.
 
-## 4단계 — 힉스필드 magi-2 로 영상 만들기 (ego 브라우저)
+## 4단계 — 힉스필드 magi-2 로 영상 만들기 (① 공식 CLI → ② 안 되면 ego 브라우저)
+
+### ① 힉스필드 CLI (먼저 · 브라우저 클릭 없이)
+웹 요금제와 같은 크레딧을 쓴다. 이 PC에는 `@higgsfield/cli` 가 설치·로그인돼 있다 (모델 id `magi_2`).
+1. `python tools/higgs_cli.py status` — 남은 크레딧과 클립 비용. 종료 코드 2(CLI 없음·로그인 필요·작업 공간 미선택)면 ②로.
+2. `python tools/higgs_cli.py make <slug> --dry-run` 으로 계획(만들 장면 · 크레딧)을 보고,
+   `python tools/higgs_cli.py make <slug>` — 클립 없는 장면을 `variant.clip_budget` 과 남은 크레딧 안에서
+   훅 → 마지막 → 본문 순서로 한꺼번에 생성하고, 기다렸다가 `clips/sceneN.mp4` 로 내려받는다 (`higgs_budget`·`scenes[i].higgs` 자동 기록).
+   **`higgsfield` 명령을 직접 써서 충전·요금제·작업 공간을 바꾸지 않는다.**
+3. 종료 코드 3(크레딧·한도 부족)이면 더 만들지 않는다. 실패한 장면만 아래 6번 검수 기준으로 다시 만들 수 있다:
+   `python tools/higgs_cli.py make <slug> --scenes 3` (장면당 1번까지, 한도 안에서).
+4. 아래 6번(검수)·7번으로 간다. ②의 1~5번은 건너뛴다.
+
+### ② ego 브라우저 (CLI 가 안 될 때만)
 1. https://higgsfield.ai 를 연다. 로그인이 안 되어 있으면 `task.handOff()` 로 사용자에게 넘기고, 그래도 안 되면 이 단계를 건너뛴다 (`notes`: "힉스필드 로그인 필요").
 2. 영상 만들기(Create → Video) 화면에서 **모델 목록에서 Magi-2 (Magi 2)** 를 고른다.
    - 목록에 없으면 다른 모델로 바꾸지 말고 멈춘 뒤 `notes` 에 "magi-2 없음 · 보인 모델: …" 을 적고 5단계로 (클립 없이 모션그래픽).
 3. **크레딧 확인**: 화면의 남은 크레딧과 클립 한 개 비용을 읽어 `higgs_budget` 에 `{"credits_before": N, "cost_per_clip": N}` 로 적는다.
    만들 클립 수 = min(`variant.clip_budget`, 남은 크레딧으로 가능한 수). 모자라면 훅(장면 1) → 마지막 → 본문 순서로 우선.
    **충전·업그레이드 버튼은 절대 누르지 않는다.**
-4. 장면마다: 화면비 **9:16**, 길이 `clip_seconds`, 프롬프트 = `higgs_prompts.md` 의 그 장면 코드블록 그대로 붙여넣기 (negative 칸이 있으면 negative_prompt). 생성.
+4. 장면마다: 화면비 **9:16**, 길이 `clip_seconds`, 1080p, 소리 끔, 프롬프트 = `higgs_prompts.md` 의 그 장면 코드블록 그대로 붙여넣기 (MAGI-2 화면에는 negative 칸이 없다). 생성.
    - 여러 개를 한꺼번에 걸어 두고 기다려도 된다. 생성에 몇 분 걸린다 — 너무 자주 새로고침하지 않는다.
 5. 완성된 클립을 내려받는다 → `python tools/clips.py latest <slug> --scene N` (내려받기 폴더의 가장 최근 mp4 → `clips/sceneN.mp4`).
    내려받기가 안 되면 영상 주소를 `curl -L -o shorts/<slug>/clips/sceneN.mp4 "<주소>"` 로.
+   (CLI 가 로그인돼 있으면 `higgsfield generate list --json` 의 작업 id 로 `python tools/higgs_cli.py fetch <slug> --scene N --job <id>` 도 된다 — 크레딧 안 씀.)
+
+### 공통 (①·② 모두)
 6. **검수** — `python tools/render.py <slug> --still <그 장면 가운데 시각>` 대신, 빠르게 보려면 `ffmpeg` 로 클립 2초 지점 한 장(`clips/_peek_N.png`)을 뽑아 Read 로 본다.
    다시 만들 조건: 화면에 글자·워터마크가 크게 보임 / 실존 연예인처럼 보이는 얼굴 / 손·얼굴 크게 깨짐 / 가로 영상.
    다시 만들기는 **한도 안에서 장면당 1번까지**. 그래도 안 되면 그 장면은 클립 없이 둔다.
