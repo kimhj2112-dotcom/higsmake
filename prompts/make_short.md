@@ -29,11 +29,20 @@
    - `shorts/index.json` 에서 이미 만든 `topic` 은 피한다.
 5. slug: `{{DATE}}-영문키워드` (소문자·숫자·하이픈, 실명 대신 그룹·작품 키워드 권장). `python tools/job.py {{JOB_ID}} --status topic --topic "<주제>" --slug <slug>`
 
-## 2단계 — 조회수 100만 쇼츠 프롬프트 받기 (ego 브라우저: 제미나이)
-**제미나이** https://gemini.google.com/app 새 채팅:
+## 2단계 — 조회수 100만 쇼츠 프롬프트 받기 (① Gemini CLI → ② 안 되면 ego 브라우저 제미나이)
+아래 질문(인용문)을 `shorts/<slug>/research/gemini_q.txt` 에 저장하고:
+
+**① Gemini CLI (먼저)** — 브라우저 없이 명령 한 줄. 모델은 기본 → flash → flash-lite 순으로 알아서 바꾼다 (최대 10분쯤).
+`python tools/gemini_cli.py ask --search --prompt-file shorts/<slug>/research/gemini_q.txt --out shorts/<slug>/research/gemini_prompts.md`
+- 종료 코드 0 이면 ②는 건너뛴다. 결과 머리말에 "웹검색 안 됨" 이 있으면 예시 영상 링크·조회수는 믿지 말고 `viral_refs` 를 비우거나 WebFetch 로 확인한 것만 넣는다.
+- 종료 코드 2(CLI 없음·할당량 초과·과부하)면 ②로. `notes` 에 이유 한 줄.
+- `gemini` 명령을 직접 써서 설정·인증을 바꾸지 않는다.
+
+**② ego 브라우저 제미나이 (CLI 가 안 될 때만)** — https://gemini.google.com/app 새 채팅에 같은 질문.
+
 > "{{DATE}} 기준으로 웹검색해서 답해줘. 주제: '<주제 한 줄>'. 1) 이런 한국 연예 소식을 다룬 유튜브 쇼츠 중 조회수 100만 이상인 영상들의 공통 구성(첫 2초 훅 문장 유형, 컷 길이, 자막 스타일, 끝맺음, 제목 패턴, 해시태그) 5줄. 실제 영상 제목·채널·조회수 예시 3개와 링크. 2) 그 구성을 따라 이 주제로 30초 쇼츠를 만들 때 쓸 AI 영상 생성 프롬프트를 장면 6개로(영어, 9:16 세로, 장면당 5초, 카메라 움직임 포함). 실존 인물의 얼굴·이름·로고는 넣지 말고 뒷모습·실루엣·무대·소품·분위기로 표현해줘. 3) 이 주제에 어울리는 배경음악 분위기 한 줄."
 
-- 답 전문을 `shorts/<slug>/research/gemini_prompts.md` 에 저장한다.
+- 답 전문은 `shorts/<slug>/research/gemini_prompts.md` 에 (①은 도구가 자동 저장). `research.prompts_from` = `"gemini-cli"` 또는 `"gemini-web"`.
 - 예시 영상 링크는 `research.viral_refs` 에 `{title, url, views}` 로 (확인 못 한 숫자는 views 를 비운다).
 
 ## 3단계 — 대본 쓰기 + 프롬프트 고치기 (너, Claude)

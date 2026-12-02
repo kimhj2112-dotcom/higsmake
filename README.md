@@ -3,7 +3,7 @@
 **쇼츠 만들기** 버튼 한 번 → Paseo가 Claude 에이전트를 실행 →
 
 1. **메타AI** (ego 브라우저) — 인스타그램 · 스레드에서 뜨는 한국 연예인 소식 7개 + 추천 1개
-2. **제미나이** — 그 주제를 다룬 **조회수 100만 이상 유튜브 쇼츠의 구성**과 장면별 AI 영상 프롬프트
+2. **제미나이** — 그 주제를 다룬 **조회수 100만 이상 유튜브 쇼츠의 구성**과 장면별 AI 영상 프롬프트 (Gemini CLI `tools/gemini_cli.py` → 안 되면 ego 브라우저)
 3. **Claude** — 기사 원문으로 사실 확인 → **30초 대본** 작성 → 제미나이 프롬프트를 장면·룩에 맞게 **힉스필드용으로 수정**
 4. **힉스필드 magi-2** — 공식 CLI(`tools/higgs_cli.py`)로 장면마다 9:16 클립 생성 → `clips/sceneN.mp4` (CLI 가 안 되면 ego 브라우저로)
 5. **AI 음악** — 메타AI · 제미나이 음악 생성 → `music/bgm.mp3` (시작 지점 · 페이드 · 말할 때 볼륨 낮춤은 렌더러가 편집)
@@ -36,6 +36,16 @@ python tools/higgs_cli.py make <slug> --dry-run   # 만들 장면·크레딧 계
 python tools/higgs_cli.py make <slug>             # 클립 없는 장면을 한도 안에서 생성 → clips/
 ```
 로그인이 풀리면(토큰 만료) `higgsfield auth login` 을 다시 한다. 그동안 에이전트는 ego 브라우저로 만든다.
+
+## Gemini CLI
+`@google/gemini-cli` 가 환경변수 `GEMINI_API_KEY`(AI Studio **무료** 키)로 붙어 있다. 무료 한도(모델별 하루 20회 · 분당 5회)가
+끝나면 웹검색이 막혀 flash-lite 가 **검색 없이** 답한다 → 예시 영상 링크·조회수는 믿지 말 것 (결과 머리말에 표시).
+웹검색까지 쓰려면 AI Studio 키에 결제를 켜거나, `gemini` 를 대화형으로 열어 `/auth` → Google 로그인으로 바꾼다.
+```
+python tools/gemini_cli.py check                                         # 로그인·할당량 빠른 확인
+python tools/gemini_cli.py ask --search --prompt-file q.txt --out a.md   # 2단계 질문
+```
+배경음악 만들기는 Gemini CLI 에 없어서 지금처럼 ego 브라우저 제미나이로 만든다.
 
 ## 크레딧 · 안전
 - 힉스필드 **충전·요금제 변경은 하지 않는다.** 편마다 생성 한도(`variant.clip_budget`, 기본 6 · 사이트의 「힉스필드 클립」에서 4 · 3 으로 줄일 수 있음) 안에서, 남은 크레딧으로 가능한 만큼만 만든다. 쓴 크레딧은 `short.json` 의 `higgs_budget` 에 남는다.
@@ -72,6 +82,7 @@ docs/SHORT_SCHEMA.md       short.json 형식
 tools/render.py            클립 편집 · TTS · 음악 · 자막 · mp4
 tools/clips.py             힉스필드 프롬프트표 · 클립 넣기 · 검사
 tools/higgs_cli.py         힉스필드 CLI 로 MAGI-2 클립 생성 · 내려받기 (크레딧·한도 확인)
+tools/gemini_cli.py        Gemini CLI 로 2단계 질문 (모델 자동 대체 · 일일 할당량 끝나면 검색 없이 flash-lite)
 tools/variant.py           생성 버전 (주제 형식 · 영상 룩 · 자막 · 음악 · 목소리 · 클립 경로)
 shorts/<slug>/             short.json, higgs_prompts.md, clips/, music/, final.mp4, thumb.jpg, research/
 ```

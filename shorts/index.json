@@ -21,7 +21,32 @@
       "visual_mode": "higgsfield",
       "video": "shorts/2026-12-02-ai-singer-music-show-win/final.mp4",
       "thumb": "shorts/2026-12-02-ai-singer-music-show-win/thumb.jpg",
-      "uploads": {},
+      "uploads": {
+        "youtube": {
+          "status": "uploaded",
+          "url": "https://youtube.com/shorts/8Sw11LSEaq0",
+          "at": "2026-12-02 20:52",
+          "privacy": "private"
+        },
+        "instagram": {
+          "status": "uploaded",
+          "url": "https://www.instagram.com/reel/DgcepAFPesi/",
+          "at": "2026-12-02 20:52",
+          "privacy": "public"
+        },
+        "facebook": {
+          "status": "uploaded",
+          "url": "https://www.facebook.com/reel/2090657821603367",
+          "at": "2026-12-02 20:52",
+          "privacy": "friends"
+        },
+        "tiktok": {
+          "status": "login_needed",
+          "url": "",
+          "at": "2026-12-02 20:52",
+          "privacy": ""
+        }
+      },
       "variant": {
         "version": 1,
         "angle": "timeline",
