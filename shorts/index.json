@@ -1,6 +1,88 @@
 {
   "shorts": [
     {
+      "slug": "2026-12-15-snowfall-boxoffice-4weeks",
+      "title": "2위와 단 4,885명 차…'폭설' 4주 연속 1위 #shorts",
+      "topic": "영화 '폭설' 4주 연속 주말 박스오피스 1위·누적 130만 — 2위 짱구와 4,885명 차",
+      "date": "2026-12-15",
+      "category": "연예 뉴스",
+      "accent": "#ff3b3b",
+      "hook": "주말 관객 차이 단 4,885명! 그런데도 '폭설'이 또 1위예요.",
+      "hashtags": [
+        "#shorts",
+        "#폭설",
+        "#박스오피스",
+        "#영화추천",
+        "#연예뉴스"
+      ],
+      "scenes": 6,
+      "chars": 204,
+      "duration": 30.0,
+      "visual_mode": "higgsfield",
+      "video": "shorts/2026-12-15-snowfall-boxoffice-4weeks/final.mp4",
+      "thumb": "shorts/2026-12-15-snowfall-boxoffice-4weeks/thumb.jpg",
+      "uploads": {
+        "youtube": {
+          "status": "uploaded",
+          "url": "https://youtube.com/shorts/ZHO3VxCirog",
+          "at": "2026-12-15 19:22",
+          "privacy": "private"
+        },
+        "instagram": {
+          "status": "uploaded",
+          "url": "https://www.instagram.com/kimhj2112/reel/Dg9y29oBUuW/",
+          "at": "2026-12-15 19:22",
+          "privacy": "public"
+        },
+        "facebook": {
+          "status": "uploaded",
+          "url": "https://www.facebook.com/profile.php?id=61594743181700&sk=reels_tab",
+          "at": "2026-12-15 19:22",
+          "privacy": "friends"
+        },
+        "tiktok": {
+          "status": "uploaded",
+          "url": "https://www.tiktok.com/@user2510057584045/video/7719478188518165812",
+          "at": "2026-12-15 19:38",
+          "privacy": "public (검토 중, 현재 '나만' 표시)"
+        }
+      },
+      "variant": {
+        "version": 3,
+        "angle": "breaking",
+        "look": "luxury",
+        "motion": "glitch",
+        "music": "lofi",
+        "voice": "news_m",
+        "route": "magi_all",
+        "accent": "#ff3b3b",
+        "accent2": "#00e5ff",
+        "clip_budget": 6,
+        "model": "happy_wan:480p",
+        "model_label": "Happy Wan · 480p",
+        "clip_credits": 5.0,
+        "est_credits": 30.0,
+        "seed": 9560,
+        "music_file": "music/bgm.mp3",
+        "music_start": 0,
+        "music_from": "gemini",
+        "voice_used": {
+          "engine": "elevenlabs",
+          "name": "Eric - Smooth, Trustworthy",
+          "model": "eleven_multilingual_v2"
+        }
+      },
+      "variant_labels": {
+        "angle": "속보 브리핑",
+        "look": "럭셔리 블랙골드",
+        "motion": "글리치",
+        "music": "로파이 칠 100bpm",
+        "voice": "또렷한 연예뉴스 앵커(남)",
+        "route": "전 장면 클립 (6클립)",
+        "model": "Happy Wan · 480p"
+      }
+    },
+    {
       "slug": "2026-12-02-ai-singer-music-show-win",
       "title": "앨범 0점인데 음방 1위…AI 가수 논쟁 30초 정리",
       "topic": "AI 가수 머무르, SBS 인기가요 1위…AI 음원 음악방송 1위 자격 논쟁",
@@ -74,7 +156,7 @@
         "motion": "키네틱 타이포",
         "music": "레트로 신스 116bpm",
         "voice": "텐션 높은 유튜버(남)",
-        "route": "전 장면 magi-2 (6클립)"
+        "route": "전 장면 클립 (6클립)"
       }
     }
   ]

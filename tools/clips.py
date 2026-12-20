@@ -57,7 +57,8 @@ def full_prompt(s, sc):
 
 def cmd_sheet(a):
     folder, s = load(a.slug)
-    rows = ["# 힉스필드 magi-2 프롬프트표", "", f"쇼츠: **{s.get('title', '')}** · 화면비 **9:16** · 장면당 5초 안팎", "",
+    m = (s.get("variant") or {}).get("model_label") or "MAGI-2 · 1080p"
+    rows = [f"# 힉스필드 프롬프트표 — 모델: {m} (사이트에서 고른 모델 · 다른 모델로 바꾸지 않는다)", "", f"쇼츠: **{s.get('title', '')}** · 화면비 **9:16** · 장면당 5초 안팎", "",
             "> 실존 인물(연예인) 얼굴·이름·로고는 넣지 않는다. 뒷모습·실루엣·손·무대·소품으로 표현.", ""]
     for i, sc in enumerate(s["scenes"], 1):
         clip = folder / "clips" / f"scene{i}.mp4"

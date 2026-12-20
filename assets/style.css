@@ -175,6 +175,18 @@ footer { color: var(--sub); text-align: center; padding: 40px 0 60px; font-size:
 .v-item small { font-size: 11px; color: var(--sub); }
 .v-item select { background: transparent; color: var(--ink); border: 0; font: inherit; font-weight: 700; font-size: 14px; padding: 0; cursor: pointer; }
 .v-item select option { background: var(--bg2); }
+.higgs { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.h-row { display: grid; grid-template-columns: minmax(220px, 1.2fr) 1fr; gap: 8px; align-items: stretch; }
+@media (max-width: 640px) { .h-row { grid-template-columns: 1fr; } }
+.h-cost { padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line); font-size: 13px; color: var(--sub); }
+.h-cost b.big { display: block; font-size: 20px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.h-cost.warn { border-color: #ff5a5a; background: color-mix(in srgb, #ff5a5a 12%, transparent); }
+.h-cost.warn b.big { color: #ff8a8a; }
+.h-plans { margin-top: 6px; font-size: 13px; color: var(--sub); }
+.h-plans summary { cursor: pointer; }
+.h-plans table { width: 100%; border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.h-plans th, .h-plans td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.h-plans tr.mine td { color: var(--yellow); }
 .v-item .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
 @keyframes vIn { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
 .chip.v { color: var(--yellow); border-color: color-mix(in srgb, var(--yellow) 40%, transparent); }

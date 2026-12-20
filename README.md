@@ -6,11 +6,36 @@
 2. **제미나이** — 그 주제를 다룬 **조회수 100만 이상 유튜브 쇼츠의 구성**과 장면별 AI 영상 프롬프트 (Gemini CLI `tools/gemini_cli.py` → 안 되면 ego 브라우저)
 3. **Claude** — 기사 원문으로 사실 확인 → **30초 대본** 작성 → 제미나이 프롬프트를 장면·룩에 맞게 **힉스필드용으로 수정**
 4. **힉스필드 magi-2** — 공식 CLI(`tools/higgs_cli.py`)로 장면마다 9:16 클립 생성 → `clips/sceneN.mp4` (CLI 가 안 되면 ego 브라우저로)
-5. **AI 음악** — 메타AI · 제미나이 음악 생성 → `music/bgm.mp3` (시작 지점 · 페이드 · 말할 때 볼륨 낮춤은 렌더러가 편집)
+5. **AI 음악** — 제미나이 음악 생성 (makemusic 과 같은 키) → `music/bgm.mp3` (시작 지점 · 페이드 · 말할 때 볼륨 낮춤은 렌더러가 편집)
 6. **렌더** — 힉스필드 클립을 화면 가득 이어 붙이고 제목 · 자막 · 내레이션 · 음악 → **30초 세로 영상(1080×1920)**
 
 완성된 영상은 상세 화면의 **올리기**로 유튜브 · 틱톡 · 인스타그램 · 페이스북에 올린다.
 `C:\Users\T470\makeshort` 를 바탕으로 만들었고, 모션그래픽 대신 **힉스필드 영상이 주인공**이 되게 바꿨다.
+
+## 🎛 믹스 스튜디오 (studio.html) — 힉스필드 AI 실사 + HyperFrames 모션그래픽 · 숏폼/롱폼 · 캡컷
+**그코 AI 영상 믹스** 스킬(`.claude/skills/gko-ai-video-mix`, greenkokki.com/ai-motion-skill 배포본)의 흐름을 이 PC 에 맞게 옮겼다.
+장면(감정·스케일)은 힉스필드 AI 컷(크레딧), 원리·숫자는 **HyperFrames** 모션그래픽(무료, `.claude/skills/hyperframes*`) 으로 만든다.
+
+폼에서 고르는 것: 숏폼 9:16 / 롱폼 16:9 · 길이 · 주제 또는 내 대본 · AI 실사 비중(모션만/절약/균형/몰입)과 **AI 컷 최대 개수**(크레딧 승인) ·
+힉스필드 모델 · 모션 스타일 59개(또는 자동) · **makelong 강사**(AI 강사 보관함 `%LOCALAPPDATA%\makelong\cast` · 영상별 사진 강사 · 인물 사진 올리기) ·
+**템플릿**(링크·파일 · 따라 할 항목 · 강도) · **참고 유튜브 링크** · 참고 자료(쓰임·메모) · 목소리·배경음 · **캡컷 연결**.
+
+**믹스 만들기** → Paseo 로 Claude 실행 (`prompts/make_mix.md`) → `mixes/<slug>/`:
+자료 보기(makelong `materials.py`·`gemini.py watch/template`) → 대본·장면 → `voice` → 힉스필드 `clips` → HyperFrames `motion` → `assemble`
+(자막 없음 `final.mp4` · 자막 `final_sub.mp4`) → `pack`(캡컷 묶음 `capcut/` + `capcut.zip`) → (켜 두면) ego 브라우저로 **캡컷 웹 편집기**에 올려 순서대로 배치 (`prompts/capcut_mix.md`).
+완성된 믹스의 **🎬 캡컷으로 편집**으로 언제든 다시 연다 (캡컷 로그인 필요 · 결제·내보내기·게시는 안 함).
+
+```
+python tools/mix.py env                     # HyperFrames · FFmpeg/ffprobe · 힉스필드 CLI · 글꼴 · 스킬 확인
+python tools/mix.py voice <slug>            # 장면 대사 → voice.mp3 · voice.srt · 장면 시간
+python tools/mix.py clips <slug> --dry-run  # AI 컷 계획·크레딧 (빼면 생성)
+python tools/mix.py motion-plan <slug>      # 모션 구간 표 + motion/ HyperFrames 프로젝트
+python tools/mix.py motion <slug> --snap 2,5  # 확인 캡처 (빼면 motion.mp4 렌더, --draft 빠르게)
+python tools/mix.py assemble <slug>         # final.mp4 · final_sub.mp4 · thumb.jpg
+python tools/mix.py pack <slug>             # 캡컷 묶음
+```
+필요한 것 (설치함): `npm i -g hyperframes` (+ `hyperframes browser ensure`), `winget install Gyan.FFmpeg` (ffprobe 포함), 자막 글꼴 Pretendard(자동으로 `data/fonts/`).
+HyperFrames 텔레메트리는 꺼 두었다 (`hyperframes telemetry disable`). mix.json 형식: `docs/MIX_SCHEMA.md`.
 
 ## 실행
 `start.bat` 더블클릭 (또는 `python server.py`) → http://localhost:8772  (makeshort 8771 과 같이 켜 둘 수 있다)
@@ -35,6 +60,17 @@ python tools/higgs_cli.py status      # 남은 크레딧 · MAGI-2 클립 비용
 python tools/higgs_cli.py make <slug> --dry-run   # 만들 장면·크레딧 계획만
 python tools/higgs_cli.py make <slug>             # 클립 없는 장면을 한도 안에서 생성 → clips/
 ```
+### 모델 · 예상 비용 (사이트를 열면 보임)
+메인 화면 「🎞 힉스필드 영상 모델 · 예상 비용」에서 모델·화질을 고르면 **클립당 크레딧 × 이번 편 클립 수 = 예상 크레딧**과 남은 크레딧,
+가능한 클립 수가 보이고, 「요금제 보기」에 Starter/Plus/Ultra 가격·월 크레딧이 나온다. 고른 모델은 `variant.model`(예 `wan3_0:720p`)로
+에이전트와 `higgs_cli.py` 가 그대로 쓴다 (기본 `magi_2:1080p`).
+```
+python tools/higgs_models.py show     # 모델·화질별 클립 크레딧 (CLI 견적 > 요금제 페이지 값)
+python tools/higgs_models.py scan     # CLI 로 남은 크레딧·견적 다시 재기 (크레딧 안 씀 · API 가 느리면 수 분) — 사이트의 🔄 다시 재기와 같음
+```
+요금제 페이지 값(`tools/higgs_models.py` 의 `PLANS` · `MODELS`)은 ego 브라우저로 higgsfield.ai/pricing 에서 확인한 것 — 바뀌면 거기를 고친다.
+요금제의 무제한 모델·무료 생성은 웹에서만 되고 CLI 로 만들면 크레딧이 든다.
+
 로그인이 풀리면(토큰 만료) `higgsfield auth login` 을 다시 한다. 그동안 에이전트는 ego 브라우저로 만든다.
 
 ## Gemini CLI
@@ -45,7 +81,7 @@ python tools/higgs_cli.py make <slug>             # 클립 없는 장면을 한�
 python tools/gemini_cli.py check                                         # 로그인·할당량 빠른 확인
 python tools/gemini_cli.py ask --search --prompt-file q.txt --out a.md   # 2단계 질문
 ```
-배경음악 만들기는 Gemini CLI 에 없어서 지금처럼 ego 브라우저 제미나이로 만든다.
+배경음악은 Gemini CLI 가 아니라 makemusic 의 `make_song.py` 로 만든다 (makemusic 과 같은 키 · 곡당 약 0.08달러).
 
 ## 크레딧 · 안전
 - 힉스필드 **충전·요금제 변경은 하지 않는다.** 편마다 생성 한도(`variant.clip_budget`, 기본 6 · 사이트의 「힉스필드 클립」에서 4 · 3 으로 줄일 수 있음) 안에서, 남은 크레딧으로 가능한 만큼만 만든다. 쓴 크레딧은 `short.json` 의 `higgs_budget` 에 남는다.
@@ -81,7 +117,8 @@ docs/SCRIPT_RULES.md       대본·안전·힉스필드 프롬프트 규칙
 docs/SHORT_SCHEMA.md       short.json 형식
 tools/render.py            클립 편집 · TTS · 음악 · 자막 · mp4
 tools/clips.py             힉스필드 프롬프트표 · 클립 넣기 · 검사
-tools/higgs_cli.py         힉스필드 CLI 로 MAGI-2 클립 생성 · 내려받기 (크레딧·한도 확인)
+tools/higgs_cli.py         힉스필드 CLI 로 고른 모델(variant.model) 클립 생성 · 내려받기 (크레딧·한도 확인)
+tools/higgs_models.py      힉스필드 모델·화질별 클립 크레딧 · 요금제 표 (data/higgs_models.json)
 tools/gemini_cli.py        Gemini CLI 로 2단계 질문 (모델 자동 대체 · 일일 할당량 끝나면 검색 없이 flash-lite)
 tools/variant.py           생성 버전 (주제 형식 · 영상 룩 · 자막 · 음악 · 목소리 · 클립 경로)
 shorts/<slug>/             short.json, higgs_prompts.md, clips/, music/, final.mp4, thumb.jpg, research/

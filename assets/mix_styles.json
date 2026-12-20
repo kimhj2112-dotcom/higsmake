@@ -1,0 +1,1004 @@
+{
+  "source": "gko-ai-video-mix 부록 A",
+  "groups": [
+    {
+      "group": "강의·지식 애니",
+      "styles": [
+        {
+          "n": 1,
+          "id": "doodle",
+          "name": "졸라맨 낙서 애니",
+          "topics": "생활 궁금증, 과학 원리",
+          "colors": [
+            "#FFFFFF",
+            "#1E1E1E",
+            "#E8453C",
+            "#2F7DE1",
+            "#FFD43B"
+          ],
+          "fonts": "Jua, Gaegu",
+          "look": "흰 배경 막대 인간이 몸으로 설명, 손그림 선, 만화 기호",
+          "ai": "△"
+        },
+        {
+          "n": 2,
+          "id": "chat",
+          "name": "캐릭터 대화 만화",
+          "topics": "역사·경제, 오해 바로잡기",
+          "colors": [
+            "#FFF7E8",
+            "#2B2D42",
+            "#FF8A5B",
+            "#5BC0BE",
+            "#FFCB47"
+          ],
+          "fonts": "Do Hyeon, Gamja Flower",
+          "look": "오리지널 캐릭터 둘이 말풍선으로 묻고 답함, 정보 카드 튀어나옴",
+          "ai": "○"
+        },
+        {
+          "n": 3,
+          "id": "whiteboard",
+          "name": "화이트보드 손그림",
+          "topics": "개념, 업무 프로세스",
+          "colors": [
+            "#FBFBF8",
+            "#22252B",
+            "#D64545",
+            "#2E6FD8",
+            "#2E9E5B"
+          ],
+          "fonts": "Nanum Pen Script, Gaegu",
+          "look": "마커로 그려지며 설명, 화살표로 큰 지도 완성",
+          "ai": "○"
+        },
+        {
+          "n": 4,
+          "id": "studynote",
+          "name": "공부 필기 노트",
+          "topics": "시험 요약, 개념 정리",
+          "colors": [
+            "#FAFAF7",
+            "#2A2F3A",
+            "#FFE066",
+            "#9AD9C7",
+            "#F7A8B8",
+            "#7C8BEA"
+          ],
+          "fonts": "Gowun Dodum, Nanum Pen Script",
+          "look": "모눈 노트, 형광펜, 포스트잇, 동그라미 번호",
+          "ai": "○"
+        },
+        {
+          "n": 5,
+          "id": "chalk",
+          "name": "칠판 판서 강의",
+          "topics": "수학·과학 공식, 시험 포인트",
+          "colors": [
+            "#23463A",
+            "#F2F2EC",
+            "#F6D55C",
+            "#F28B82",
+            "#8AC6F2"
+          ],
+          "fonts": "Nanum Pen Script, Do Hyeon",
+          "look": "초록 칠판 분필 질감, 노랑 밑줄, 박스 친 공식",
+          "ai": "△"
+        },
+        {
+          "n": 6,
+          "id": "bmovie",
+          "name": "그림판 B급 감성",
+          "topics": "딱딱한 정보를 웃기게",
+          "colors": [
+            "#FFFFFF",
+            "#000000",
+            "#FF0000",
+            "#0000FF",
+            "#FFFF00",
+            "#00C000"
+          ],
+          "fonts": "Black Han Sans, Poor Story",
+          "look": "대충 그린 그림판 + 진지한 굵은 제목 반전, 뚝뚝 끊는 움직임",
+          "ai": "△"
+        },
+        {
+          "n": 7,
+          "id": "popup",
+          "name": "팝업북 그림책",
+          "topics": "어린이 교육, 자연 원리",
+          "colors": [
+            "#7A5236",
+            "#FBF4E4",
+            "#E4572E",
+            "#3D8B7D",
+            "#F2C14E",
+            "#2D3142"
+          ],
+          "fonts": "Jua, Gowun Dodum",
+          "look": "펼치면 일어서는 종이 구조물, 당김 탭",
+          "ai": "○"
+        },
+        {
+          "n": 8,
+          "id": "picto",
+          "name": "픽토그램 통계",
+          "topics": "비율·통계, 10명 중 몇 명",
+          "colors": [
+            "#F5F3EE",
+            "#22252A",
+            "#C9C5BC",
+            "#E2503C",
+            "#2F6FB0"
+          ],
+          "fonts": "Black Han Sans, Noto Sans KR",
+          "look": "같은 사람 아이콘이 줄지어 색으로 채워짐, 큰 숫자 하나",
+          "ai": "○"
+        },
+        {
+          "n": 9,
+          "id": "pptpen",
+          "name": "인강 PPT 첨삭",
+          "topics": "개념 강의, 업무 교육",
+          "colors": [
+            "#FFFFFF",
+            "#1F3A68",
+            "#2B2F36",
+            "#E03131",
+            "#1971C2",
+            "#FFD43B"
+          ],
+          "fonts": "Noto Sans KR, Nanum Pen Script",
+          "look": "단정한 슬라이드 위 빨간 펜 동그라미·화살표, 레이저 포인터",
+          "ai": "○"
+        },
+        {
+          "n": 10,
+          "id": "mindmap",
+          "name": "마인드맵 확장",
+          "topics": "전체 구조, 원인 여러 개",
+          "colors": [
+            "#FDFBF6",
+            "#2B2B2B",
+            "#F08C00",
+            "#2F9E44",
+            "#1C7ED6",
+            "#AE3EC9"
+          ],
+          "fonts": "Jua, Gaegu",
+          "look": "가운데 주제에서 색색 가지가 자라남",
+          "ai": "○"
+        },
+        {
+          "n": 11,
+          "id": "vivid",
+          "name": "비비드 과학 애니",
+          "topics": "우주·생물·몸속",
+          "colors": [
+            "#141B3A",
+            "#2A3570",
+            "#FF6B6B",
+            "#FFD93D",
+            "#6BCB77",
+            "#9D7BFF"
+          ],
+          "fonts": "Black Han Sans, Noto Sans KR",
+          "look": "짙은 남색에 선명한 동글동글 캐릭터, 크기 비교",
+          "ai": "◎"
+        },
+        {
+          "n": 12,
+          "id": "diagram",
+          "name": "교과서 단면도",
+          "topics": "몸·기계 구조, 부품 역할",
+          "colors": [
+            "#F4EFE4",
+            "#2C2A26",
+            "#E9E2D0",
+            "#E8B04B",
+            "#D9534F",
+            "#3C6E9F"
+          ],
+          "fonts": "Noto Serif KR, Noto Sans KR, IBM Plex Mono",
+          "look": "잘라서 속을 보여 주고 번호 지시선·범례",
+          "ai": "○"
+        },
+        {
+          "n": 13,
+          "id": "lab",
+          "name": "실험실 시연",
+          "topics": "물리·화학, 생활 실험",
+          "colors": [
+            "#E8EEF2",
+            "#FFFFFF",
+            "#5BC0EB",
+            "#FA7921",
+            "#2E3A46",
+            "#9BC53D"
+          ],
+          "fonts": "Noto Sans KR, IBM Plex Mono",
+          "look": "비커·온도계, 측정값과 그래프가 쌓임",
+          "ai": "○"
+        },
+        {
+          "n": 14,
+          "id": "quiz",
+          "name": "퀴즈쇼 강의",
+          "topics": "상식·오해 바로잡기",
+          "colors": [
+            "#1D1E4E",
+            "#FFFFFF",
+            "#FFC93C",
+            "#2EC4B6",
+            "#FF4D6D",
+            "#6C63FF"
+          ],
+          "fonts": "Do Hyeon, Noto Sans KR, Bagel Fat One",
+          "look": "문제 카드, O/X·보기, 타이머, 정답 공개",
+          "ai": "◎"
+        },
+        {
+          "n": 15,
+          "id": "flowchart",
+          "name": "순서도 갈림길",
+          "topics": "판단 기준, 문제 해결 순서",
+          "colors": [
+            "#F7F8FA",
+            "#1E2A3A",
+            "#FFB703",
+            "#2A9D8F",
+            "#E76F51",
+            "#8D99AE"
+          ],
+          "fonts": "Noto Sans KR, Do Hyeon",
+          "look": "예/아니오 갈림길을 빛나는 점이 따라감",
+          "ai": "○"
+        },
+        {
+          "n": 16,
+          "id": "analogy",
+          "name": "비유 나란히 보기",
+          "topics": "IT·경제·과학 추상 개념",
+          "colors": [
+            "#FFFFFF",
+            "#22223B",
+            "#4361EE",
+            "#F77F00",
+            "#E9ECEF"
+          ],
+          "fonts": "Do Hyeon, Noto Sans KR",
+          "look": "왼쪽 개념(파랑) = 오른쪽 일상 비유(주황) 나란히",
+          "ai": "○"
+        },
+        {
+          "n": 17,
+          "id": "mathstep",
+          "name": "수식 풀이 단계",
+          "topics": "수학·물리 풀이",
+          "colors": [
+            "#FBF8F1",
+            "#1F2430",
+            "#E63946",
+            "#457B9D",
+            "#F4A261"
+          ],
+          "fonts": "Noto Serif KR, Noto Sans KR",
+          "look": "항이 등호를 넘어가며 한 줄씩 풀림",
+          "ai": "△"
+        },
+        {
+          "n": 18,
+          "id": "puppet",
+          "name": "종이 인형극 무대",
+          "topics": "역사·제도의 시작",
+          "colors": [
+            "#2B1B17",
+            "#B3212F",
+            "#C48A4A",
+            "#F6E7C1",
+            "#3F7CAC",
+            "#F2C14E"
+          ],
+          "fonts": "Song Myung, Gowun Dodum",
+          "look": "빨간 막 무대, 막대 종이 인형, 매달린 팻말",
+          "ai": "◎"
+        },
+        {
+          "n": 19,
+          "id": "blocks",
+          "name": "블록 조립 설명",
+          "topics": "시스템·계층 구조",
+          "colors": [
+            "#F1F4F8",
+            "#FF595E",
+            "#FFCA3A",
+            "#8AC926",
+            "#1982C4",
+            "#2D3142"
+          ],
+          "fonts": "Do Hyeon, Noto Sans KR",
+          "look": "장난감 블록이 층층이 쌓임, 빼면 무너짐",
+          "ai": "○"
+        },
+        {
+          "n": 20,
+          "id": "flashcard",
+          "name": "용어 플래시카드",
+          "topics": "용어 정리, 입문자 사전",
+          "colors": [
+            "#2F3E46",
+            "#FFFCF2",
+            "#F25F5C",
+            "#247BA0",
+            "#FFE066"
+          ],
+          "fonts": "Black Han Sans, Noto Sans KR, Nanum Pen Script",
+          "look": "뒤집으면 뜻이 나오는 단어장 카드",
+          "ai": "◎"
+        },
+        {
+          "n": 21,
+          "id": "howto",
+          "name": "단계별 따라하기",
+          "topics": "요리·청소·운동 방법",
+          "colors": [
+            "#F6F1EA",
+            "#3E2C23",
+            "#C97B4A",
+            "#7FB069",
+            "#FFFFFF"
+          ],
+          "fonts": "Do Hyeon, Noto Sans KR, IBM Plex Mono",
+          "look": "번호 카드 + 원형 타이머 + 진행 막대",
+          "ai": "○"
+        }
+      ]
+    },
+    {
+      "group": "쇼츠·뉴스",
+      "styles": [
+        {
+          "n": 22,
+          "id": "newsshorts",
+          "name": "뉴스 카드 쇼츠 (세로)",
+          "topics": "오늘의 이슈, 바뀐 제도",
+          "colors": [
+            "#0E0F12",
+            "#FFFFFF",
+            "#FFD400",
+            "#FF3B30",
+            "#3A7BFF"
+          ],
+          "fonts": "Black Han Sans, Noto Sans KR",
+          "look": "상단 고정 제목 바, 가운데 큰 숫자, 하단 자막",
+          "ai": "◎"
+        },
+        {
+          "n": 23,
+          "id": "cardnews",
+          "name": "카드뉴스 넘기기 (세로)",
+          "topics": "생활 꿀팁, 체크리스트",
+          "colors": [
+            "#F4EFFF",
+            "#1F1B2E",
+            "#7B61FF",
+            "#FFB5A7",
+            "#B8E0D2",
+            "#FFFFFF"
+          ],
+          "fonts": "Gothic A1",
+          "look": "파스텔 카드가 한 장씩 넘어감",
+          "ai": "○"
+        },
+        {
+          "n": 24,
+          "id": "broadcast",
+          "name": "방송 뉴스 그래픽",
+          "topics": "정책·통계, 사건 경과",
+          "colors": [
+            "#0B1F3A",
+            "#16335C",
+            "#FFFFFF",
+            "#00A3FF",
+            "#FFC72C",
+            "#E63946"
+          ],
+          "fonts": "Noto Sans KR, IBM Plex Sans KR",
+          "look": "남색 데이터 패널, 하단 자막 바, 차분한 그래프",
+          "ai": "◎"
+        },
+        {
+          "n": 25,
+          "id": "lifeinfo",
+          "name": "생활정보 1분 요약 (세로)",
+          "topics": "사기 예방, 돈 아끼는 팁",
+          "colors": [
+            "#FFFFFF",
+            "#111111",
+            "#FFD60A",
+            "#FF453A",
+            "#30D158"
+          ],
+          "fonts": "Black Han Sans, Noto Sans KR",
+          "look": "경고 배지, 빨강 X/초록 체크, 휴대폰 목업",
+          "ai": "○"
+        },
+        {
+          "n": 26,
+          "id": "variety",
+          "name": "예능 자막 버라이어티 (세로)",
+          "topics": "재미있는 상식, 반전",
+          "colors": [
+            "#FFF5D6",
+            "#FFFFFF",
+            "#FF3D7F",
+            "#00C2FF",
+            "#FFE600",
+            "#1A1A1A"
+          ],
+          "fonts": "Black Han Sans, Jua, Bagel Fat One",
+          "look": "2중 외곽선 자막, 효과 글자, 집중선",
+          "ai": "△"
+        },
+        {
+          "n": 27,
+          "id": "kinetic",
+          "name": "키네틱 타이포 쇼츠 (세로)",
+          "topics": "명언·동기부여, 짧은 메시지",
+          "colors": [
+            "#F2F0EB",
+            "#121212",
+            "#FF4D2E",
+            "#8A8A8A"
+          ],
+          "fonts": "Black Han Sans, Noto Serif KR",
+          "look": "그림 없이 큰 글자가 리듬에 맞춰 쌓이고 밀려남",
+          "ai": "○"
+        },
+        {
+          "n": 28,
+          "id": "ranking",
+          "name": "순위 TOP 10 (세로)",
+          "topics": "비교·순위",
+          "colors": [
+            "#101828",
+            "#FFFFFF",
+            "#FFC94D",
+            "#C0C7D1",
+            "#D89A6A",
+            "#4F8BFF"
+          ],
+          "fonts": "Bagel Fat One, Noto Sans KR",
+          "look": "카운트다운 순위 카드, 금·은·동, 1위 클라이맥스",
+          "ai": "◎"
+        }
+      ]
+    },
+    {
+      "group": "데이터·테크",
+      "styles": [
+        {
+          "n": 29,
+          "id": "stockchart",
+          "name": "경제 차트 해설",
+          "topics": "주식·환율·금리",
+          "colors": [
+            "#0F1117",
+            "#1A1D27",
+            "#F04452",
+            "#3182F6",
+            "#E9ECF1",
+            "#8B95A1"
+          ],
+          "fonts": "Noto Sans KR, IBM Plex Mono",
+          "look": "캔들 차트, 상승 빨강·하락 파랑(한국식), 주석 화살표",
+          "ai": "◎"
+        },
+        {
+          "n": 30,
+          "id": "fintech3d",
+          "name": "핀테크 3D 아이콘",
+          "topics": "금융 상식, 앱 소개",
+          "colors": [
+            "#FFFFFF",
+            "#F2F4F6",
+            "#191F28",
+            "#3182F6",
+            "#FFB800",
+            "#00C471"
+          ],
+          "fonts": "Noto Sans KR",
+          "look": "흰 배경 말랑한 3D 아이콘, 큰 숫자, 스프링 움직임",
+          "ai": "○"
+        },
+        {
+          "n": 31,
+          "id": "glass",
+          "name": "글래스 그라데이션",
+          "topics": "AI·신기술, 미래 트렌드",
+          "colors": [
+            "#0A0E1F",
+            "#6C5CE7",
+            "#00CEC9",
+            "#FD79A8",
+            "#F5F7FF"
+          ],
+          "fonts": "Noto Sans KR, IBM Plex Mono",
+          "look": "흐르는 컬러 빛 위 반투명 유리 카드",
+          "ai": "◎"
+        },
+        {
+          "n": 32,
+          "id": "darktech",
+          "name": "다크 테크 스펙",
+          "topics": "기기 비교, 성능 분석",
+          "colors": [
+            "#07080A",
+            "#15171C",
+            "#E6E8EB",
+            "#00E0FF",
+            "#B3FF3B",
+            "#FF5C5C"
+          ],
+          "fonts": "Noto Sans KR, IBM Plex Mono",
+          "look": "검정 배경 네온 와이어프레임, 스펙 숫자, 비교 막대",
+          "ai": "◎"
+        },
+        {
+          "n": 33,
+          "id": "lineicon",
+          "name": "라인 아이콘 · 연두 포인트 (그코 스타일)",
+          "topics": "AI 도구, 개념, 업무 흐름",
+          "colors": [
+            "#0B0B0B",
+            "#F5F5F2",
+            "#8A8A86",
+            "#B6F23C"
+          ],
+          "fonts": "Noto Sans KR, IBM Plex Mono",
+          "look": "검정 배경 흰 라인 아이콘, 지금 말하는 것만 연두, 살짝 느린 템포",
+          "ai": "◎"
+        },
+        {
+          "n": 34,
+          "id": "appdemo",
+          "name": "앱 사용법 목업",
+          "topics": "프로그램 사용법, 튜토리얼",
+          "colors": [
+            "#EEF1F6",
+            "#FFFFFF",
+            "#1C2330",
+            "#5B6575",
+            "#2F6BFF",
+            "#FF7A1A"
+          ],
+          "fonts": "Noto Sans KR, IBM Plex Mono",
+          "look": "가상 앱 창 위 커서, 클릭 강조, 확대 렌즈",
+          "ai": "○"
+        },
+        {
+          "n": 35,
+          "id": "isometric",
+          "name": "아이소메트릭 미니어처",
+          "topics": "물류·생산 과정, 시스템",
+          "colors": [
+            "#EAF2F8",
+            "#FFFFFF",
+            "#C9D6E3",
+            "#9FB3C8",
+            "#FF8C42",
+            "#3D5A80"
+          ],
+          "fonts": "Do Hyeon, Noto Sans KR",
+          "look": "비스듬히 내려다본 작은 마을·공장, 주황 대상을 따라감",
+          "ai": "○"
+        },
+        {
+          "n": 36,
+          "id": "flat",
+          "name": "플랫 일러스트 홍보",
+          "topics": "제도·정책 안내, 서비스 소개",
+          "colors": [
+            "#F7F9FC",
+            "#1D3557",
+            "#457B9D",
+            "#A8DADC",
+            "#F4A261",
+            "#E76F51"
+          ],
+          "fonts": "Gothic A1",
+          "look": "단색 플랫 인물, UI 카드, 1→2→3 단계",
+          "ai": "○"
+        },
+        {
+          "n": 37,
+          "id": "network",
+          "name": "네트워크 노드",
+          "topics": "인터넷·서버, 연결·흐름",
+          "colors": [
+            "#0B1020",
+            "#1C2541",
+            "#5BC0BE",
+            "#FFD166",
+            "#EF476F",
+            "#E0E6F0"
+          ],
+          "fonts": "Noto Sans KR, IBM Plex Sans KR, IBM Plex Mono",
+          "look": "어두운 배경 노드와 연결선 위 빛 신호 이동",
+          "ai": "◎"
+        },
+        {
+          "n": 38,
+          "id": "terminal",
+          "name": "코드 터미널",
+          "topics": "개발 입문, 명령어",
+          "colors": [
+            "#0D1117",
+            "#161B22",
+            "#C9D1D9",
+            "#7EE787",
+            "#79C0FF",
+            "#FFA657"
+          ],
+          "fonts": "IBM Plex Mono, Noto Sans KR",
+          "look": "검은 터미널에 타이핑, 주황 주석 말풍선",
+          "ai": "◎"
+        },
+        {
+          "n": 39,
+          "id": "dashboard",
+          "name": "대시보드 위젯",
+          "topics": "사업 지표, 여러 숫자 비교",
+          "colors": [
+            "#F3F5F9",
+            "#FFFFFF",
+            "#101828",
+            "#3B82F6",
+            "#22C55E",
+            "#F97316"
+          ],
+          "fonts": "Noto Sans KR, IBM Plex Mono",
+          "look": "흰 위젯 카드 격자, KPI 숫자, 선·도넛 차트",
+          "ai": "○"
+        },
+        {
+          "n": 40,
+          "id": "blueprint",
+          "name": "블루프린트 설계도",
+          "topics": "건축·기계 구조, 설계 원리",
+          "colors": [
+            "#123E7C",
+            "#1C4F96",
+            "#FFFFFF",
+            "#9CC9FF",
+            "#FFD166"
+          ],
+          "fonts": "IBM Plex Mono, Noto Sans KR",
+          "look": "파란 모눈 도면, 흰 선, 치수선, 힘은 노랑 화살표",
+          "ai": "◎"
+        },
+        {
+          "n": 41,
+          "id": "globe",
+          "name": "데이터 지구본",
+          "topics": "글로벌 연결, 무역·물류",
+          "colors": [
+            "#05070D",
+            "#1D2A44",
+            "#6EA8FE",
+            "#00F5D4",
+            "#F15BB5",
+            "#E6EDF7"
+          ],
+          "fonts": "Noto Sans KR, IBM Plex Mono",
+          "look": "점으로 된 지구, 도시 사이 빛나는 호",
+          "ai": "◎"
+        },
+        {
+          "n": 42,
+          "id": "circuit",
+          "name": "회로 기판 신호",
+          "topics": "컴퓨터·전자기기 작동",
+          "colors": [
+            "#0E3B2E",
+            "#145A44",
+            "#D4AF37",
+            "#1A1A1A",
+            "#7CFFCB",
+            "#F2F2F2"
+          ],
+          "fonts": "IBM Plex Mono, Noto Sans KR",
+          "look": "초록 기판 배선을 따라 민트 신호, 칩이 켜짐",
+          "ai": "◎"
+        },
+        {
+          "n": 43,
+          "id": "aichat",
+          "name": "AI 채팅 시연",
+          "topics": "AI 도구 사용법, 프롬프트 비교",
+          "colors": [
+            "#F7F7F5",
+            "#FFFFFF",
+            "#2F6BFF",
+            "#1B1F24",
+            "#FFB020",
+            "#8B95A1"
+          ],
+          "fonts": "Noto Sans KR, Nanum Pen Script",
+          "look": "중립 채팅 화면, 답이 한 글자씩, 노란 주석",
+          "ai": "○"
+        }
+      ]
+    },
+    {
+      "group": "시네마틱·감성",
+      "styles": [
+        {
+          "n": 44,
+          "id": "geomap",
+          "name": "지도 시네마틱",
+          "topics": "지정학·전쟁사·무역",
+          "colors": [
+            "#0B0D10",
+            "#1C232B",
+            "#C9A227",
+            "#B23A3A",
+            "#D8DEE6",
+            "#3E5C76"
+          ],
+          "fonts": "Noto Serif KR, Noto Sans KR, IBM Plex Mono",
+          "look": "어두운 지도, 빛나는 국경, 진격 화살표, 예고편 타이틀",
+          "ai": "◎"
+        },
+        {
+          "n": 45,
+          "id": "hanji",
+          "name": "한지 연표 역사",
+          "topics": "한국사, 인물 이야기",
+          "colors": [
+            "#EFE6D2",
+            "#2B2622",
+            "#9E2B25",
+            "#2F4A3A",
+            "#C8A35A",
+            "#7A6A58"
+          ],
+          "fonts": "Song Myung, Noto Serif KR",
+          "look": "한지 위 연표, 먹선 실루엣, 낙관",
+          "ai": "○"
+        },
+        {
+          "n": 46,
+          "id": "mystery",
+          "name": "미스터리 다큐",
+          "topics": "미스터리·사건, 과학 수수께끼",
+          "colors": [
+            "#0A0A0B",
+            "#1B1C1F",
+            "#E9E4D8",
+            "#B3262E",
+            "#6F7377"
+          ],
+          "fonts": "Noto Serif KR, Noto Sans KR, Nanum Gothic Coding",
+          "look": "어둠, 느린 줌, 단서 카드와 빨간 실",
+          "ai": "◎"
+        },
+        {
+          "n": 47,
+          "id": "minhwa",
+          "name": "민화·수묵",
+          "topics": "한국 전통·고전·계절",
+          "colors": [
+            "#F3EAD7",
+            "#1F1D1A",
+            "#C8102E",
+            "#0F4C81",
+            "#F2B705",
+            "#2E7D32"
+          ],
+          "fonts": "Nanum Brush Script, Gowun Batang",
+          "look": "먹 번짐 배경, 민화풍 동물·꽃, 오방색",
+          "ai": "△"
+        },
+        {
+          "n": 48,
+          "id": "webtoon",
+          "name": "웹툰 컷 연출 (세로)",
+          "topics": "사연·경험담, 상황극",
+          "colors": [
+            "#FFFFFF",
+            "#141414",
+            "#FFD6C9",
+            "#5B8DEF",
+            "#FF6B6B",
+            "#EDEDED"
+          ],
+          "fonts": "Gowun Dodum, Black Han Sans, Single Day",
+          "look": "세로 스크롤 컷, 말풍선, 집중선",
+          "ai": "△"
+        },
+        {
+          "n": 49,
+          "id": "y2k",
+          "name": "2000년대 미니홈피",
+          "topics": "추억·변화 비교",
+          "colors": [
+            "#D9F1FF",
+            "#FFFFFF",
+            "#7EC8E3",
+            "#FF8DC7",
+            "#FFE14D",
+            "#5A5A7A"
+          ],
+          "fonts": "Jua, Gaegu, Do Hyeon",
+          "look": "하늘색 창, 반짝이, 도트 아이콘, 방문자 카운터",
+          "ai": "△"
+        },
+        {
+          "n": 50,
+          "id": "pixel",
+          "name": "8비트 RPG 게임",
+          "topics": "단계별 성장, 학습 로드맵",
+          "colors": [
+            "#1B1B2F",
+            "#3E8E41",
+            "#F7D51D",
+            "#E43B44",
+            "#FFFFFF",
+            "#5A6988"
+          ],
+          "fonts": "Do Hyeon(도트로 확대), Nanum Gothic Coding",
+          "look": "도트 캐릭터 퀘스트, 대화창, 경험치 바",
+          "ai": "△"
+        },
+        {
+          "n": 51,
+          "id": "scrapbook",
+          "name": "스크랩북 콜라주",
+          "topics": "트렌드·브랜드·감성 에세이",
+          "colors": [
+            "#EDE6DA",
+            "#1E1E1E",
+            "#E4572E",
+            "#F3C969",
+            "#76B7B2",
+            "#FFFFFF"
+          ],
+          "fonts": "Black Han Sans, Nanum Pen Script, Noto Serif KR",
+          "look": "찢은 종이, 신문 활자, 마스킹테이프",
+          "ai": "○"
+        },
+        {
+          "n": 52,
+          "id": "clay",
+          "name": "클레이 스톱모션",
+          "topics": "어린이 교육, 몸·건강",
+          "colors": [
+            "#F6E7D8",
+            "#E76F51",
+            "#2A9D8F",
+            "#E9C46A",
+            "#264653",
+            "#FFFFFF"
+          ],
+          "fonts": "Jua, Gowun Dodum",
+          "look": "점토 질감 캐릭터, 초당 12컷 끊는 움직임",
+          "ai": "○"
+        },
+        {
+          "n": 53,
+          "id": "vhs",
+          "name": "VHS 비디오",
+          "topics": "90년대·추억의 물건",
+          "colors": [
+            "#1A1423",
+            "#F6F7EB",
+            "#E94F37",
+            "#3BCEAC",
+            "#FFD23F"
+          ],
+          "fonts": "IBM Plex Mono, Black Han Sans, Noto Sans KR",
+          "look": "주사선, 색 번짐, PLAY▶와 날짜 표시",
+          "ai": "◎"
+        },
+        {
+          "n": 54,
+          "id": "watercolor",
+          "name": "수채화 동화",
+          "topics": "감성 이야기, 자연·계절",
+          "colors": [
+            "#FDFCF8",
+            "#F4ACB7",
+            "#9DB4C0",
+            "#A3C4A8",
+            "#5C4D3C"
+          ],
+          "fonts": "Gowun Batang, Gowun Dodum",
+          "look": "번지는 물감으로 피어나는 장면, 여백",
+          "ai": "△"
+        },
+        {
+          "n": 55,
+          "id": "neon",
+          "name": "네온 밤거리",
+          "topics": "도시·사회, 미래 기술",
+          "colors": [
+            "#0B0716",
+            "#1F1335",
+            "#FF2E88",
+            "#00E5FF",
+            "#FFE156",
+            "#7A5CFF"
+          ],
+          "fonts": "Do Hyeon, Black Han Sans, Noto Sans KR",
+          "look": "비 오는 골목, 한글 네온 간판, 젖은 바닥 반사",
+          "ai": "◎"
+        },
+        {
+          "n": 56,
+          "id": "lofi",
+          "name": "로파이 창가 방",
+          "topics": "공부법·마음 관리",
+          "colors": [
+            "#2B2A4C",
+            "#B3446C",
+            "#F2A65A",
+            "#EEE3CB",
+            "#6A8D73"
+          ],
+          "fonts": "Gowun Dodum, Nanum Pen Script",
+          "look": "비 오는 밤 창가 책상, 소품 속 메모",
+          "ai": "◎"
+        },
+        {
+          "n": 57,
+          "id": "newspaper",
+          "name": "옛날 신문 지면",
+          "topics": "근현대사, 그때 그 시절",
+          "colors": [
+            "#EADFC8",
+            "#1E1B18",
+            "#9C2C2C",
+            "#6B6253",
+            "#C9B994"
+          ],
+          "fonts": "Noto Serif KR, Song Myung",
+          "look": "바랜 지면, 굵은 명조 제목, 망점 사진",
+          "ai": "○"
+        },
+        {
+          "n": 58,
+          "id": "sunset",
+          "name": "노을 실루엣",
+          "topics": "인생·자연 현상, 여운",
+          "colors": [
+            "#2D1E3E",
+            "#E94F64",
+            "#F79D4B",
+            "#FFD27A",
+            "#120C18"
+          ],
+          "fonts": "Noto Serif KR, Noto Sans KR",
+          "look": "노을 하늘 앞 검은 실루엣, 하늘 위 흰 선 도식",
+          "ai": "◎"
+        },
+        {
+          "n": 59,
+          "id": "space",
+          "name": "우주 다큐",
+          "topics": "우주·천문, 규모 비교",
+          "colors": [
+            "#03040A",
+            "#1B2440",
+            "#E3C9A0",
+            "#7FB7FF",
+            "#FFFFFF"
+          ],
+          "fonts": "Noto Serif KR, IBM Plex Mono, Noto Sans KR",
+          "look": "별·성운, 빛 받은 행성, 가는 궤도선과 수치 라벨",
+          "ai": "◎"
+        }
+      ]
+    }
+  ]
+}

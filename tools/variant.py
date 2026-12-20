@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from common import JOBS_FILE, SHORTS, read_json  # noqa: E402
+import higgs_models  # noqa: E402
 
 # 주제 형식 — 같은 연예 소식이라도 말하는 틀을 바꾼다
 ANGLES = {
@@ -79,12 +80,12 @@ VOICES = {
 
 # 힉스필드 클립 경로 — 크레딧을 얼마나 쓰는지 (clips = 이번 편에서 생성할 최대 클립 수)
 ROUTES = {
-    "magi_all": {"label": "전 장면 magi-2 (6클립)", "clips": 6,
-                 "plan": "장면 6개 모두 힉스필드 magi-2 로 클립을 만든다 → clips/scene1.mp4 … scene6.mp4"},
-    "magi_key": {"label": "핵심 장면만 magi-2 (4클립)", "clips": 4,
-                 "plan": "훅(1) · 본문 핵심 2장면 · 마지막(6) 만 magi-2. 나머지 장면은 앞뒤 클립의 다른 구간을 다시 쓰거나(clip_start) 모션그래픽"},
+    "magi_all": {"label": "전 장면 클립 (6클립)", "clips": 6,
+                 "plan": "장면 6개 모두 고른 힉스필드 모델로 클립을 만든다 → clips/scene1.mp4 … scene6.mp4"},
+    "magi_key": {"label": "핵심 장면만 (4클립)", "clips": 4,
+                 "plan": "훅(1) · 본문 핵심 2장면 · 마지막(6) 만 힉스필드로. 나머지 장면은 앞뒤 클립의 다른 구간을 다시 쓰거나(clip_start) 모션그래픽"},
     "magi_long": {"label": "긴 클립 이어 쓰기 (3클립)", "clips": 3,
-                  "plan": "magi-2 로 길게(가능한 최대 길이) 3개를 만들고 장면 2개씩 나눠 쓴다 (scenes[i].clip + clip_start)"},
+                  "plan": "힉스필드로 길게(가능한 최대 길이) 3개를 만들고 장면 2개씩 나눠 쓴다 (scenes[i].clip + clip_start)"},
 }
 
 # 스타일마다 어울리는 강조색 쌍
@@ -129,6 +130,7 @@ def next_version():
 def pick(overrides=None, seed=None):
     """최근 2~3편에 쓴 값은 피해서 하나씩 고른다. overrides 로 특정 값 고정 가능."""
     rng = random.Random(seed)
+    model = (overrides or {}).get("model")
     overrides = {k: v for k, v in (overrides or {}).items() if k in KINDS and v in KINDS[k]}
     hist = recent()
     v = {"version": next_version()}
@@ -146,6 +148,17 @@ def pick(overrides=None, seed=None):
     acc, acc2 = rng.choice(PALETTES[v["motion"]])
     v["accent"], v["accent2"] = acc, acc2
     v["clip_budget"] = ROUTES[v["route"]]["clips"]
+    opt = higgs_models.find(model) if model else higgs_models.find(higgs_models.DEFAULT_MODEL)
+    if model and not opt:
+        jt, _, q = model.partition(":")
+        if jt not in higgs_models.MODELS:  # 모르는 모델 — 기본 모델로 바꾸지 않고 거절
+            raise ValueError(f"고른 힉스필드 모델 '{model}' 을 찾을 수 없어요")
+        m = higgs_models.MODELS[jt]  # 견적 목록엔 없지만 아는 모델 — 고른 그대로 쓴다
+        opt = {"id": model, "label": f"{m['label']}{' · ' + q if q else ''}",
+               "credits": m.get("web", {}).get(q, 0)}
+    if opt:  # 힉스필드 영상 모델 (사이트에서 고름) · 클립당 예상 크레딧
+        v["model"], v["model_label"], v["clip_credits"] = opt["id"], opt["label"], opt["credits"]
+        v["est_credits"] = round(opt["credits"] * v["clip_budget"], 2)
     v["seed"] = rng.randint(1, 9999)
     return v
 
@@ -156,6 +169,8 @@ def describe(v):
     for k, table in KINDS.items():
         if v.get(k) in table:
             out[k] = table[v[k]]["label"]
+    if v.get("model_label"):
+        out["model"] = v["model_label"]
     return out
 
 
@@ -170,6 +185,8 @@ def prompt_block(v):
         f"- 배경음악 `{v['music']}` — {mu['label']} · AI 음악 프롬프트: \"{mu['ai']}, 30 seconds\"",
         f"- 목소리 `{v['voice']}` — {vo['label']} · 일레븐랩스 후보 {', '.join(vo['eleven']['names'])} ({vo['eleven']['hint']}) · 대체 edge-tts {vo['edge']['name']}",
         f"- 힉스필드 클립 `{v['route']}` — {ROUTES[v['route']]['plan']} · **이번 편 생성 한도 {v['clip_budget']}회** (실패·재생성 포함)",
+        f"- 힉스필드 영상 모델 `{v.get('model', higgs_models.DEFAULT_MODEL)}` — {v.get('model_label', 'MAGI-2 · 1080p')} · 클립당 약 {v.get('clip_credits', '?')} 크레딧"
+        f" · 이번 편 예상 최대 {v.get('est_credits', '?')} 크레딧 (사용자가 사이트에서 고른 모델 — 다른 모델로 바꾸지 않는다)",
         "",
         "short.json 에 아래 JSON 을 **그대로** `\"variant\"` 로 넣는다 (render.py 가 읽는다):",
         "```json",

@@ -9,3 +9,16 @@ shorts/*/stills/
 shorts/*/clips/
 shorts/*/music/
 shorts/*/*.mp3
+mixes/*/_tmp/
+mixes/*/*.mp4
+mixes/*/*.mp3
+mixes/*/*.zip
+mixes/*/clips/
+mixes/*/capcut/
+mixes/*/inputs/
+mixes/*/presenter/
+mixes/*/stills/
+mixes/*/music/
+mixes/*/motion/assets/presenter/
+mixes/*/motion/.hyperframes/
+mixes/*/motion/node_modules/

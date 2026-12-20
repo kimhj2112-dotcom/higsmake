@@ -1,6 +1,7 @@
 """힉스필드 공식 CLI(@higgsfield/cli)로 장면 클립 만들기 — ego 브라우저 클릭 대신 명령으로.
 
-  python tools/higgs_cli.py status                         로그인 · 남은 크레딧 · MAGI-2 클립 비용
+  python tools/higgs_cli.py status [--slug S | --model M]  로그인 · 남은 크레딧 · 고른 모델의 클립 비용
+  (모델 = short.json 의 variant.model, 예 magi_2:1080p · wan3_0:720p — 사이트에서 고름. 목록: python tools/higgs_models.py show)
   python tools/higgs_cli.py make <slug> --dry-run           무엇을 몇 크레딧에 만들지 계획만 (크레딧 안 씀)
   python tools/higgs_cli.py make <slug>                     클립 없는 장면을 한도 안에서 생성 → clips/sceneN.mp4
   python tools/higgs_cli.py make <slug> --scenes 1,6        지정한 장면만 (이미 클립이 있어도 다시 만듦)
@@ -24,9 +25,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import clips as cliptool  # noqa: E402
+import higgs_models  # noqa: E402
 from common import write_json  # noqa: E402
 
-MODEL = "magi_2"
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 DONE_BAD = {"failed", "error", "canceled", "cancelled", "nsfw", "rejected"}
 
@@ -63,13 +64,59 @@ def credits():
     return float(d.get("credits") or 0), d.get("subscription_plan_type", "")
 
 
+_model_cache = {}
+
+
+def job_variant(s):
+    """사이트에서 이 편을 시작할 때 고른 variant (data/jobs.json, 버전·시드로 찾음)."""
+    v = s.get("variant") or {}
+    try:
+        jobs = json.loads((Path(__file__).resolve().parent.parent / "data" / "jobs.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    for j in reversed(jobs):
+        jv = j.get("variant") or {}
+        if j.get("kind", "make") == "make" and jv.get("model") and jv.get("version") == v.get("version") and jv.get("seed") == v.get("seed"):
+            return jv
+    return {}
+
+
+def chosen(s):
+    """사용자가 사이트에서 고른 모델을 우선 (short.json 이 빠뜨리거나 바꿨어도)."""
+    v = s.setdefault("variant", {}) if isinstance(s, dict) else {}
+    jv = job_variant(s)
+    if jv.get("model") and v.get("model") != jv["model"]:
+        if v.get("model"):
+            print(f"! short.json 모델 {v['model']} → 사이트에서 고른 {jv['model']} 로 되돌림", file=sys.stderr)
+        v["model"], v["model_label"] = jv["model"], jv.get("model_label", jv["model"])
+    return v.get("model")
+
+
+def model_of(s):
+    """사이트에서 고른 모델·화질 (예: wan3_0:720p) → (job_type, 기본 인자). 모델이 아예 없을 때만 기본 MAGI-2."""
+    oid = chosen(s) or higgs_models.DEFAULT_MODEL
+    if oid not in _model_cache:
+        try:
+            _model_cache[oid] = higgs_models.cli_args(oid)
+        except higgs_models.CliError as e:
+            raise CliError(str(e))
+    return _model_cache[oid]
+
+
+def model_label(s):
+    return (s.get("variant") or {}).get("model_label") or "MAGI-2 · 1080p"
+
+
 def clip_params(s, sc):
-    return ["--prompt", cliptool.full_prompt(s, sc), "--aspect_ratio", "9:16",
-            "--duration", str(int(sc.get("clip_seconds") or 5)), "--resolution", "1080p", "--generate_audio", "false"]
+    _, args = model_of(s)
+    args = list(args)
+    if "--duration" in args:  # 장면 길이 (모델이 길이를 받을 때만)
+        args[args.index("--duration") + 1] = str(int(sc.get("clip_seconds") or 5))
+    return ["--prompt", cliptool.full_prompt(s, sc), *args]
 
 
 def cost(s, sc):
-    out = hf("generate", "cost", MODEL, *clip_params(s, sc))
+    out = hf("generate", "cost", model_of(s)[0], *clip_params(s, sc))
     m = re.search(r"([\d.]+)\s*credits?", out)
     if not m:
         raise CliError(f"비용을 못 읽음: {out.strip()[:200]}")
@@ -125,9 +172,12 @@ def priority(n):
 def cmd_status(a):
     c, plan = credits()
     print(f"로그인 OK · 요금제 {plan} · 남은 크레딧 {c:g}")
-    out = hf("generate", "cost", MODEL, "--prompt", "test", "--aspect_ratio", "9:16", "--duration", "5",
-             "--resolution", "1080p", "--generate_audio", "false")
-    print(f"MAGI-2 9:16 5초 1080p 소리 끔 = {out.strip()}")
+    s = {"variant": {"model": a.model}} if a.model else {}
+    if a.slug:
+        s = cliptool.load(a.slug)[1]
+    jt, args = model_of(s)
+    out = hf("generate", "cost", jt, "--prompt", "test", *args)
+    print(f"{s.get('variant', {}).get('model') or higgs_models.DEFAULT_MODEL} 9:16 소리 끔 클립 1개 = {out.strip()}")
 
 
 def cmd_fetch(a):
@@ -137,7 +187,7 @@ def cmd_fetch(a):
         raise SystemExit(f"아직 완성 안 됨: {d.get('status')}")
     tmp = download(d["result_url"], folder / "_tmp" / f"hf_{a.job}.mp4")
     cliptool.place(folder, s, a.scene, tmp, f"higgsfield:{a.job}")
-    s["scenes"][a.scene - 1]["higgs"].update({"model": "magi-2", "job_id": a.job, "via": "cli", "status": "ok"})
+    s["scenes"][a.scene - 1]["higgs"].update({"model": model_label(s), "job_id": a.job, "via": "cli", "status": "ok"})
     write_json(folder / "short.json", s)
     tmp.unlink(missing_ok=True)
 
@@ -166,7 +216,7 @@ def cmd_make(a):
     hb = s.setdefault("higgs_budget", {})
     hb.setdefault("credits_before", bal)
     hb.update({"cost_per_clip": per, "plan": plan, "engine": "higgsfield-cli",
-               "settings": "MAGI-2 · 9:16 · 5s · 1080p · 소리 끔"})
+               "settings": f"{model_label(s)} · 9:16 · 소리 끔", "model": model_label(s)})
     if a.dry_run:
         for i in plan_scenes:
             print(f"  장면 {i}: {cliptool.full_prompt(s, scenes[i - 1])[:110]}…")
@@ -179,12 +229,12 @@ def cmd_make(a):
     for i in plan_scenes:  # 한꺼번에 걸어 두고 기다린다
         sc = scenes[i - 1]
         try:
-            ids = job_ids(hf_json("generate", "create", MODEL, *clip_params(s, sc)))
+            ids = job_ids(hf_json("generate", "create", model_of(s)[0], *clip_params(s, sc)))
             if not ids:
                 raise CliError("작업 id 를 못 읽음")
             jobs[i] = ids[0]
             h = sc.setdefault("higgs", {})
-            h.update({"model": "magi-2", "via": "cli", "job_id": ids[0], "prompt": cliptool.full_prompt(s, sc),
+            h.update({"model": model_label(s), "via": "cli", "job_id": ids[0], "prompt": cliptool.full_prompt(s, sc),
                       "credits": per, "attempts": int(h.get("attempts", 0)) + 1, "status": "running"})
             print(f"  장면 {i} 생성 시작 · {ids[0]}")
         except CliError as e:
@@ -217,7 +267,7 @@ def cmd_make(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("status"); p.set_defaults(fn=cmd_status)
+    p = sub.add_parser("status"); p.add_argument("--slug"); p.add_argument("--model"); p.set_defaults(fn=cmd_status)
     p = sub.add_parser("make"); p.add_argument("slug"); p.add_argument("--scenes"); p.add_argument("--budget", type=int)
     p.add_argument("--dry-run", action="store_true"); p.set_defaults(fn=cmd_make)
     p = sub.add_parser("fetch"); p.add_argument("slug"); p.add_argument("--scene", type=int, required=True)

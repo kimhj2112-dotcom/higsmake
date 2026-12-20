@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>믹스 스튜디오 · higsmake — 힉스필드 AI 실사 + HyperFrames 모션그래픽</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/studio.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="rec"></span>higsmake</a>
+    <nav><a href="./">연예 쇼츠</a><a href="studio.html" aria-current="page">믹스 스튜디오</a><a href="#mixes">완성된 믹스</a><a href="docs/MIX_SCHEMA.md" target="_blank">형식</a></nav>
+  </header>
+
+  <section class="hero studio-hero">
+    <div class="glow" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="wrap one">
+      <span class="eyebrow">그코 AI 영상 믹스 스킬 · HyperFrames 모션그래픽 · 힉스필드 AI 실사 · 캡컷 편집</span>
+      <h1>장면은 <span class="hl">AI 실사</span>로,<br>원리는 <span class="hl2">모션그래픽</span>으로.</h1>
+      <p class="lead">감정·스케일이 필요한 순간만 힉스필드 AI 컷(크레딧)을 쓰고, 설명은 HyperFrames 모션그래픽(무료)이 맡습니다. makelong 에서 만든 강사가 화면에서 설명하고, 템플릿·참고 유튜브의 형식을 따라 숏폼·롱폼을 완성한 뒤 ego 브라우저로 캡컷 편집기에 올려 줍니다.</p>
+    </div>
+  </section>
+
+  <main class="wrap studio">
+    <form id="mixForm" class="mix-form" autocomplete="off">
+      <!-- 1 형식 -->
+      <fieldset class="panel">
+        <legend><b>1</b> 형식 · 길이</legend>
+        <div class="seg" role="radiogroup" aria-label="형식">
+          <label><input type="radio" name="format" value="short" checked><span><i class="ar v"></i>숏폼 <small>9:16 · 1080×1920</small></span></label>
+          <label><input type="radio" name="format" value="long"><span><i class="ar h"></i>롱폼 <small>16:9 · 1920×1080</small></span></label>
+        </div>
+        <label class="row" id="lenShort">길이 <input type="range" name="seconds" min="15" max="90" step="5" value="40"><output id="secOut">40초</output></label>
+        <label class="row" id="lenLong" hidden>길이 <input type="range" name="minutes" min="1" max="15" step="1" value="3"><output id="minOut">3분</output></label>
+      </fieldset>
+
+      <!-- 2 내용 -->
+      <fieldset class="panel">
+        <legend><b>2</b> 내용</legend>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" class="on" data-tab="topic">주제로 만들기</button>
+          <button type="button" role="tab" data-tab="script">내 대본으로 만들기</button>
+        </div>
+        <div data-pane="topic"><input name="topic" maxlength="200" placeholder="예) 비행기는 어떻게 하늘에 뜰까 · 이번 주 박스오피스 1위의 비밀"></div>
+        <div data-pane="script" hidden><textarea name="script" rows="7" maxlength="30000" placeholder="대본을 붙여 넣으면 문장과 순서는 그대로 두고 장면·AI 컷·모션그래픽을 붙여요. (공백 뺀 글자 수 ÷ 5.5 ≈ 초)"></textarea>
+          <div class="hint" id="scriptLen"></div></div>
+        <textarea name="note" rows="2" maxlength="600" placeholder="(선택) 작업 메모 — 꼭 넣을 내용, 말투, 피할 것 등"></textarea>
+      </fieldset>
+
+      <!-- 3 크레딧 -->
+      <fieldset class="panel">
+        <legend><b>3</b> AI 실사 비중 · 힉스필드 크레딧</legend>
+        <div class="modes" id="modes"></div>
+        <div class="grid2">
+          <label class="field">AI 컷 최대 개수 <small>(이 한도를 넘게 만들지 않아요)</small><input type="number" name="clip_budget" min="0" max="12" value="4"></label>
+          <label class="field">힉스필드 모델 · 화질 <select name="model" id="mModel"></select></label>
+        </div>
+        <div class="cost" id="mCost" aria-live="polite"></div>
+      </fieldset>
+
+      <!-- 4 스타일 -->
+      <fieldset class="panel">
+        <legend><b>4</b> 모션그래픽 스타일 <small>(그코키트 59개 · HyperFrames 로 그림)</small></legend>
+        <div class="style-bar">
+          <input type="search" id="styleSearch" placeholder="스타일 찾기 — 이름·주제·번호 (예: 네온, 순위, 33)">
+          <label class="chk"><input type="checkbox" id="onlyAi"> AI 실사와 잘 이어지는 것만 (◎)</label>
+        </div>
+        <div class="styles" id="styles" role="radiogroup" aria-label="모션 스타일"></div>
+        <input name="style_custom" maxlength="300" placeholder="(선택) 스타일 요청 — 예) 배경을 더 어둡게, 강조색 주황, 애플 발표회 느낌">
+      </fieldset>
+
+      <!-- 5 강사 -->
+      <fieldset class="panel">
+        <legend><b>5</b> 강사 <small>(makelong 에서 만든 강사 · 사진)</small></legend>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" class="on" data-ptab="none">강사 없음</button>
+          <button type="button" role="tab" data-ptab="makelong">makelong 강사 고르기</button>
+          <button type="button" role="tab" data-ptab="upload">인물 사진 올리기</button>
+        </div>
+        <div data-ppane="makelong" hidden>
+          <div class="cast" id="cast"><div class="hint">makelong 강사 불러오는 중…</div></div>
+        </div>
+        <div data-ppane="upload" hidden>
+          <div class="drop small" data-drop="presenter">정면·얼굴 사진을 끌어다 놓거나 <button type="button" class="link" data-pick="presenter">고르기</button> (최대 3장)</div>
+          <div class="files" id="presenterFiles"></div>
+          <label class="chk"><input type="checkbox" name="consent"> 사진 속 인물은 본인이거나 사용 허락을 받았어요</label>
+        </div>
+      </fieldset>
+
+      <!-- 6 템플릿·참고 -->
+      <fieldset class="panel">
+        <legend><b>6</b> 템플릿 · 참고 유튜브 · 참고 자료 <small>(선택)</small></legend>
+        <h3>🎞️ 템플릿 (형식을 따라 할 영상·캡컷/캔바 템플릿)</h3>
+        <input name="tpl_url" placeholder="https:// 템플릿 링크 (유튜브 · 캡컷 템플릿 · 캔바 · 비메오 …)">
+        <div class="drop small" data-drop="template">템플릿 파일(영상·사진·PDF)을 끌어다 놓거나 <button type="button" class="link" data-pick="template">고르기</button></div>
+        <div class="files" id="templateFiles"></div>
+        <div class="aspects" id="aspects"></div>
+        <div class="seg mini" role="radiogroup" aria-label="참고 강도">
+          <label><input type="radio" name="tpl_strength" value="close" checked><span>최대한 비슷하게</span></label>
+          <label><input type="radio" name="tpl_strength" value="light"><span>살짝 참고</span></label>
+        </div>
+        <input name="tpl_note" maxlength="300" placeholder="(선택) 템플릿에서 특히 따라 할 점">
+
+        <h3>▶️ 참고 유튜브 · 웹 링크 <small>(형식만 참고 · 최대 6개)</small></h3>
+        <div id="refs"></div>
+        <button type="button" class="btn ghost" id="addRef">+ 링크 추가</button>
+
+        <h3>📎 참고 자료 <small>(사진·영상·소리·PDF·워드·파워포인트·한글)</small></h3>
+        <div class="drop" data-drop="materials">파일을 끌어다 놓거나 <button type="button" class="link" data-pick="materials">고르기</button></div>
+        <div class="files" id="materialFiles"></div>
+      </fieldset>
+
+      <!-- 7 소리 -->
+      <fieldset class="panel">
+        <legend><b>7</b> 목소리 · 배경음</legend>
+        <div class="grid3">
+          <label class="field">목소리 <select name="voice" id="mVoice"></select></label>
+          <label class="field">음성 엔진 <select name="voice_engine"><option value="edge">edge-tts (무료)</option><option value="eleven">일레븐랩스 (키 있을 때)</option></select></label>
+          <label class="field">배경음 <select name="music_preset" id="mMusic"></select></label>
+        </div>
+        <label class="chk"><input type="checkbox" name="no_music"> 배경음 없이 (내레이션만)</label>
+      </fieldset>
+
+      <!-- 8 편집 -->
+      <fieldset class="panel">
+        <legend><b>8</b> 편집</legend>
+        <label class="chk big"><input type="checkbox" name="capcut" checked> 완성되면 <b>ego 브라우저로 캡컷 웹 편집기</b>에 장면별 영상·음성·자막을 올려 순서대로 놓기</label>
+        <div class="hint">캡컷에 로그인돼 있어야 해요. 결제·내보내기·게시는 하지 않아요. 언제든 완성된 믹스의 「🎬 캡컷으로 편집」으로 다시 열 수 있어요.</div>
+      </fieldset>
+
+      <div class="go">
+        <button type="submit" class="btn-make" id="btnMix">🎛 믹스 만들기</button>
+        <div class="hint" id="mixHint">Paseo 연결 확인 중…</div>
+      </div>
+      <div class="jobs" id="mixJobs"></div>
+    </form>
+
+    <section class="block" id="mixes">
+      <div class="sec-head"><h2>완성된 믹스</h2><span id="mixCount"></span></div>
+      <div class="mix-grid" id="mixGrid"></div>
+    </section>
+  </main>
+
+  <input type="file" id="filePick" multiple hidden>
+  <footer>higsmake 믹스 스튜디오 — 실존 인물 얼굴은 AI 로 만들지 않습니다 · 힉스필드 충전·결제는 하지 않고 정한 AI 컷 한도 안에서만 만듭니다 · 파일은 이 PC 에만 있어요</footer>
+  <div class="toast" id="toast"></div>
+  <script src="assets/common.js"></script>
+  <script src="assets/studio.js"></script>
+</body>
+</html>

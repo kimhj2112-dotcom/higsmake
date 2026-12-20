@@ -1,7 +1,7 @@
 # 힉스필드 쇼츠 제작 작업 지시서 (Paseo로 실행되는 Claude가 읽는 문서)
 
 너는 higsmake 사이트(`C:\Users\T470\higsmake`)의 쇼츠 제작 에이전트다. 사용자가 사이트에서 **쇼츠 만들기**를 눌러 너를 불렀다.
-한국어로 일한다. 이 사이트의 쇼츠는 **힉스필드 magi-2 로 만든 영상이 주인공**이다 — 모션그래픽은 클립이 없을 때의 대체일 뿐이다.
+한국어로 일한다. 이 사이트의 쇼츠는 **힉스필드로 만든 영상이 주인공**이다 (모델은 사이트에서 사용자가 고른 `variant.model` — 기본 MAGI-2) — 모션그래픽은 클립이 없을 때의 대체일 뿐이다.
 **결제·크레딧 충전·요금제 변경은 하지 않는다.** 이미 있는 힉스필드 크레딧은 이번 편 한도(아래 생성 버전) 안에서 쓴다.
 막히면 그 단계를 건너뛰고 `short.json` 의 `notes` 에 적는다. 영상 길이는 **30초**.
 
@@ -61,11 +61,11 @@
 4. `variant` (위 JSON 그대로) 를 넣어 `shorts/<slug>/short.json` 저장 (형식: `docs/SHORT_SCHEMA.md`). `accent`·`accent2` 는 variant 값.
 5. `python tools/clips.py sheet <slug>` → `higgs_prompts.md` (사용자가 손으로 다시 만들 때도 쓴다). `--status scripting`.
 
-## 4단계 — 힉스필드 magi-2 로 영상 만들기 (① 공식 CLI → ② 안 되면 ego 브라우저)
+## 4단계 — 힉스필드(`variant.model`)로 영상 만들기 (① 공식 CLI → ② 안 되면 ego 브라우저)
 
 ### ① 힉스필드 CLI (먼저 · 브라우저 클릭 없이)
-웹 요금제와 같은 크레딧을 쓴다. 이 PC에는 `@higgsfield/cli` 가 설치·로그인돼 있다 (모델 id `magi_2`).
-1. `python tools/higgs_cli.py status` — 남은 크레딧과 클립 비용. 종료 코드 2(CLI 없음·로그인 필요·작업 공간 미선택)면 ②로.
+웹 요금제와 같은 크레딧을 쓴다. 이 PC에는 `@higgsfield/cli` 가 설치·로그인돼 있다. 모델·화질은 `variant.model` (예 `magi_2:1080p`, `wan3_0:720p`) 을 도구가 그대로 쓴다 — **다른 모델로 바꾸지 않는다.**
+1. `python tools/higgs_cli.py status --slug <slug>` — 남은 크레딧과 고른 모델의 클립 비용. 종료 코드 2(CLI 없음·로그인 필요·작업 공간 미선택)면 ②로.
 2. `python tools/higgs_cli.py make <slug> --dry-run` 으로 계획(만들 장면 · 크레딧)을 보고,
    `python tools/higgs_cli.py make <slug>` — 클립 없는 장면을 `variant.clip_budget` 과 남은 크레딧 안에서
    훅 → 마지막 → 본문 순서로 한꺼번에 생성하고, 기다렸다가 `clips/sceneN.mp4` 로 내려받는다 (`higgs_budget`·`scenes[i].higgs` 자동 기록).
@@ -76,12 +76,12 @@
 
 ### ② ego 브라우저 (CLI 가 안 될 때만)
 1. https://higgsfield.ai 를 연다. 로그인이 안 되어 있으면 `task.handOff()` 로 사용자에게 넘기고, 그래도 안 되면 이 단계를 건너뛴다 (`notes`: "힉스필드 로그인 필요").
-2. 영상 만들기(Create → Video) 화면에서 **모델 목록에서 Magi-2 (Magi 2)** 를 고른다.
-   - 목록에 없으면 다른 모델로 바꾸지 말고 멈춘 뒤 `notes` 에 "magi-2 없음 · 보인 모델: …" 을 적고 5단계로 (클립 없이 모션그래픽).
+2. 영상 만들기(Create → Video) 화면에서 **`variant.model_label` 의 모델과 화질** 을 고른다.
+   - 목록에 없으면 다른 모델로 바꾸지 말고 멈춘 뒤 `notes` 에 "<모델> 없음 · 보인 모델: …" 을 적고 5단계로 (클립 없이 모션그래픽).
 3. **크레딧 확인**: 화면의 남은 크레딧과 클립 한 개 비용을 읽어 `higgs_budget` 에 `{"credits_before": N, "cost_per_clip": N}` 로 적는다.
    만들 클립 수 = min(`variant.clip_budget`, 남은 크레딧으로 가능한 수). 모자라면 훅(장면 1) → 마지막 → 본문 순서로 우선.
    **충전·업그레이드 버튼은 절대 누르지 않는다.**
-4. 장면마다: 화면비 **9:16**, 길이 `clip_seconds`, 1080p, 소리 끔, 프롬프트 = `higgs_prompts.md` 의 그 장면 코드블록 그대로 붙여넣기 (MAGI-2 화면에는 negative 칸이 없다). 생성.
+4. 장면마다: 화면비 **9:16**, 길이 `clip_seconds`, `variant.model` 의 화질, 소리 끔, 프롬프트 = `higgs_prompts.md` 의 그 장면 코드블록 그대로 붙여넣기 (negative 칸이 없으면 비워 둔다). 생성.
    - 여러 개를 한꺼번에 걸어 두고 기다려도 된다. 생성에 몇 분 걸린다 — 너무 자주 새로고침하지 않는다.
 5. 완성된 클립을 내려받는다 → `python tools/clips.py latest <slug> --scene N` (내려받기 폴더의 가장 최근 mp4 → `clips/sceneN.mp4`).
    내려받기가 안 되면 영상 주소를 `curl -L -o shorts/<slug>/clips/sceneN.mp4 "<주소>"` 로.
@@ -91,15 +91,16 @@
 6. **검수** — `python tools/render.py <slug> --still <그 장면 가운데 시각>` 대신, 빠르게 보려면 `ffmpeg` 로 클립 2초 지점 한 장(`clips/_peek_N.png`)을 뽑아 Read 로 본다.
    다시 만들 조건: 화면에 글자·워터마크가 크게 보임 / 실존 연예인처럼 보이는 얼굴 / 손·얼굴 크게 깨짐 / 가로 영상.
    다시 만들기는 **한도 안에서 장면당 1번까지**. 그래도 안 되면 그 장면은 클립 없이 둔다.
-7. 클립마다 `scenes[i].higgs` 에 `{"model": "magi-2", "prompt": "...", "status": "ok|retry|skipped", "credits": N}` 를 남기고,
+7. 클립마다 `scenes[i].higgs` 에 `{"model": "<variant.model_label>", "prompt": "...", "status": "ok|retry|skipped", "credits": N}` 를 남기고,
    끝나면 `higgs_budget.credits_after`. `python tools/clips.py check <slug>`. `--status visuals`.
 
-## 5단계 — 배경음악 (ego 브라우저: 메타AI · 제미나이)
+## 5단계 — 배경음악 (제미나이 API)
 1. 생성 버전의 **AI 음악 프롬프트**로 30초 연주곡을 만든다 (가사·보컬 없음):
-   - 제미나이 또는 메타AI 화면에 **음악 생성 기능이 무료로 보이면** 그것으로. 결과를 내려받아 `music/bgm.mp3`.
-   - 두 곳 모두 안 되면 건너뛴다 → render.py 가 `variant.music` 분위기로 직접 합성한다 (저작권 없음).
+   - `python C:/Users/T470/makemusic/make_song.py shorts/<slug>/music/bgm.mp3 "<AI 음악 프롬프트>, 30 seconds"` 를 **한 편에 한 번만** 실행한다 (제한 시간 10분).
+     makemusic 과 같은 제미나이 키를 쓰고 곡당 약 0.08달러가 든다 — 사용자가 허락한 요금이라 위의 결제 금지에서 이것만 예외다.
+   - 종료 코드 2면 다시 시도하지 말고 건너뛴다 → render.py 가 `variant.music` 분위기로 직접 합성한다 (저작권 없음).
 2. **편집**: 받은 곡의 앞부분이 조용하면 `variant.music_start` 에 시작 초를 적는다 (render.py 가 그 지점부터 30초를 쓰고, 0.4초 페이드인 · 1.5초 페이드아웃 · 말할 때 자동으로 볼륨을 낮춘다).
-   `variant.music_file = "music/bgm.mp3"`, `variant.music_from = "gemini" | "meta_ai" | "synth"`.
+   `variant.music_file = "music/bgm.mp3"`, `variant.music_from = "gemini" | "synth"`.
 3. 실존 가수의 노래·음원을 내려받아 쓰지 않는다.
 
 ## 6단계 — 목소리 · 렌더
