@@ -17,6 +17,11 @@
 단계마다 `python tools/job.py {{JOB_ID}} --status <상태> --note "<한 줄>"` 로 사이트에 알린다
 (topic → scripting → visuals → voice → rendering → reviewing → done / failed).
 
+<!--ego-->
+## 1단계 — 연예 소식 받기 (ego 브라우저: 메타AI)
+1. `ego-browser skill` 을 실행해 사용법을 읽는다. 사용자의 로그인된 ego 브라우저를 쓴다 (작업 공간 하나).
+<!--/ego-->
+<!--chrome-->
 ## 1단계 — 연예 소식 받기 (Claude in Chrome: 메타AI)
 1. 브라우저는 **Claude in Chrome**(사용자의 로그인된 크롬 · `mcp__claude-in-chrome__*` 도구)을 쓴다. ego-browser 는 쓰지 않는다.
    - 처음에 ToolSearch **한 번**으로 불러온다: `select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__tabs_close_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__read_page,mcp__claude-in-chrome__find,mcp__claude-in-chrome__form_input,mcp__claude-in-chrome__get_page_text,mcp__claude-in-chrome__javascript_tool,mcp__claude-in-chrome__file_upload`
@@ -25,6 +30,7 @@
    - 사이트 권한을 묻는 상태면 사용자가 허락할 때까지 우회하지 않는다 (notes 에 남긴다).
    - 화면 확인은 `computer` 의 screenshot, 글 읽기는 `get_page_text`·`read_page`, 입력은 `form_input`·`computer`. 파일 올리기는 `file_upload` 에 **절대 경로**를 준다. 내려받은 파일은 크롬 다운로드 폴더(리눅스 `~/Downloads`, 윈도우 `%USERPROFILE%\Downloads`)에서 가장 최근 파일을 찾아 정해진 곳으로 옮긴다.
    - confirm/alert 창이 뜰 만한 버튼은 피한다 (뜨면 크롬이 멈춘다). 같은 동작이 2~3번 실패하면 멈추고 notes 에 무엇이 안 됐는지 적는다.
+<!--/chrome-->
 2. **메타AI** https://www.meta.ai/ 새 채팅:
    > "{{DATE}} 기준 최근 48시간 동안 인스타그램·스레드에서 가장 화제가 된 한국 연예인(가수·배우·아이돌) 소식 7개를 알려줘. 각각 ① 한 줄 요약 ② 왜 화제인지(게시물 반응·조회수 등) ③ 공식 발표나 언론 기사 링크 ④ 확인된 사실인지, 아직 소문인지 구분. 마지막에 30초 쇼츠로 만들면 반응이 가장 좋을 소식 1개를 추천해줘."
 3. 답 전문을 `data/research-{{JOB_ID}}/meta_raw.md` 에 저장 (slug 를 정하면 `shorts/<slug>/research/` 로 옮긴다).
@@ -35,7 +41,12 @@
    - `shorts/index.json` 에서 이미 만든 `topic` 은 피한다.
 5. slug: `{{DATE}}-영문키워드` (소문자·숫자·하이픈, 실명 대신 그룹·작품 키워드 권장). `python tools/job.py {{JOB_ID}} --status topic --topic "<주제>" --slug <slug>`
 
+<!--ego-->
+## 2단계 — 조회수 100만 쇼츠 프롬프트 받기 (① Gemini CLI → ② 안 되면 ego 브라우저 제미나이)
+<!--/ego-->
+<!--chrome-->
 ## 2단계 — 조회수 100만 쇼츠 프롬프트 받기 (① Gemini CLI → ② 안 되면 크롬 제미나이)
+<!--/chrome-->
 아래 질문(인용문)을 `shorts/<slug>/research/gemini_q.txt` 에 저장하고:
 
 **① Gemini CLI (먼저)** — 브라우저 없이 명령 한 줄. 모델은 기본 → flash → flash-lite 순으로 알아서 바꾼다 (최대 10분쯤).
@@ -44,7 +55,12 @@
 - 종료 코드 2(CLI 없음·할당량 초과·과부하)면 ②로. `notes` 에 이유 한 줄.
 - `gemini` 명령을 직접 써서 설정·인증을 바꾸지 않는다.
 
+<!--ego-->
+**② ego 브라우저 제미나이 (CLI 가 안 될 때만)** — https://gemini.google.com/app 새 채팅에 같은 질문.
+<!--/ego-->
+<!--chrome-->
 **② 크롬(Claude in Chrome) 제미나이 (CLI 가 안 될 때만)** — https://gemini.google.com/app 새 채팅에 같은 질문.
+<!--/chrome-->
 
 > "{{DATE}} 기준으로 웹검색해서 답해줘. 주제: '<주제 한 줄>'. 1) 이런 한국 연예 소식을 다룬 유튜브 쇼츠 중 조회수 100만 이상인 영상들의 공통 구성(첫 2초 훅 문장 유형, 컷 길이, 자막 스타일, 끝맺음, 제목 패턴, 해시태그) 5줄. 실제 영상 제목·채널·조회수 예시 3개와 링크. 2) 그 구성을 따라 이 주제로 30초 쇼츠를 만들 때 쓸 AI 영상 생성 프롬프트를 장면 6개로(영어, 9:16 세로, 장면당 5초, 카메라 움직임 포함). 실존 인물의 얼굴·이름·로고는 넣지 말고 뒷모습·실루엣·무대·소품·분위기로 표현해줘. 3) 이 주제에 어울리는 배경음악 분위기 한 줄."
 
@@ -67,7 +83,12 @@
 4. `variant` (위 JSON 그대로) 를 넣어 `shorts/<slug>/short.json` 저장 (형식: `docs/SHORT_SCHEMA.md`). `accent`·`accent2` 는 variant 값.
 5. `python tools/clips.py sheet <slug>` → `higgs_prompts.md` (사용자가 손으로 다시 만들 때도 쓴다). `--status scripting`.
 
+<!--ego-->
+## 4단계 — 힉스필드(`variant.model`)로 영상 만들기 (① 공식 CLI → ② 안 되면 ego 브라우저)
+<!--/ego-->
+<!--chrome-->
 ## 4단계 — 힉스필드(`variant.model`)로 영상 만들기 (① 공식 CLI → ② 안 되면 크롬)
+<!--/chrome-->
 
 ### ① 힉스필드 CLI (먼저 · 브라우저 클릭 없이)
 웹 요금제와 같은 크레딧을 쓴다. 이 PC에는 `@higgsfield/cli` 가 설치·로그인돼 있다. 모델·화질은 `variant.model` (예 `magi_2:1080p`, `wan3_0:720p`) 을 도구가 그대로 쓴다 — **다른 모델로 바꾸지 않는다.**
@@ -80,8 +101,14 @@
    `python tools/higgs_cli.py make <slug> --scenes 3` (장면당 1번까지, 한도 안에서).
 4. 아래 6번(검수)·7번으로 간다. ②의 1~5번은 건너뛴다.
 
+<!--ego-->
+### ② ego 브라우저 (CLI 가 안 될 때만)
+1. https://higgsfield.ai 를 연다. 로그인이 안 되어 있으면 `task.handOff()` 로 사용자에게 넘기고, 그래도 안 되면 이 단계를 건너뛴다 (`notes`: "힉스필드 로그인 필요").
+<!--/ego-->
+<!--chrome-->
 ### ② 크롬 — Claude in Chrome (CLI 가 안 될 때만)
 1. 새 탭에서 https://higgsfield.ai 를 연다. 로그인이 안 되어 있으면 그 탭을 남겨 두고(사용자가 크롬에서 직접 로그인) 이 단계를 건너뛴다 (`notes`: "힉스필드 로그인 필요").
+<!--/chrome-->
 2. 영상 만들기(Create → Video) 화면에서 **`variant.model_label` 의 모델과 화질** 을 고른다.
    - 목록에 없으면 다른 모델로 바꾸지 말고 멈춘 뒤 `notes` 에 "<모델> 없음 · 보인 모델: …" 을 적고 5단계로 (클립 없이 모션그래픽).
 3. **크레딧 확인**: 화면의 남은 크레딧과 클립 한 개 비용을 읽어 `higgs_budget` 에 `{"credits_before": N, "cost_per_clip": N}` 로 적는다.
@@ -112,7 +139,12 @@
 ## 6단계 — 목소리 · 렌더
 1. `--status voice` — **목소리 (일레븐랩스 우선)**:
    1. `python tools/eleven.py <slug>` — 키가 있으면 `variant.voice` 에 맞는 목소리로 `narration_override.mp3`.
+<!--ego-->
+   2. 종료 코드 2(키 없음)면 ego 브라우저로 https://elevenlabs.io/app/speech-synthesis 에서 모든 장면 내레이션을 한 덩어리로 넣어 생성 → `narration_override.mp3`. `variant.voice_used`.
+<!--/ego-->
+<!--chrome-->
    2. 종료 코드 2(키 없음)면 크롬(Claude in Chrome) 새 탭으로 https://elevenlabs.io/app/speech-synthesis 에서 모든 장면 내레이션을 한 덩어리로 넣어 생성 → `narration_override.mp3`. `variant.voice_used`.
+<!--/chrome-->
    3. 안 되면 건너뛴다 → edge-tts 로 자동 대체. `notes` 에 한 줄.
 2. 장면마다 스틸: `python tools/render.py <slug> --still <장면 가운데 시각>` → Read 로 본다. 클립 위 제목·자막이 얼굴/주요 피사체를 가리면 `onscreen` 을 줄인다.
 3. `python tools/render.py <slug>` → `final.mp4` (1080×1920, 30fps, 30초). `--status rendering`.
@@ -124,7 +156,12 @@ SCRIPT_RULES 6절로 `review` 를 채운다 (힉스필드 클립 품질 항목 �
 ## 8단계 — 등록
 1. `python tools/build_index.py` (오류가 나면 고쳐서 다시).
 2. `python tools/job.py {{JOB_ID}} --status done --slug <slug>`
+<!--ego-->
+3. ego 브라우저 작업 공간은 `finish({ keep: [] })` 로 닫는다.
+<!--/ego-->
+<!--chrome-->
 3. 내가 연 크롬 탭을 `tabs_close_mcp` 로 모두 닫는다 (로그인 필요로 남긴 탭은 둔다).
+<!--/chrome-->
 4. 마지막 답변: 생성 버전, 고른 소식과 이유(+피한 주제가 있었다면 이유), 제목, 100만 쇼츠에서 가져온 구성, 힉스필드 클립 수·쓴 크레딧, 음악 출처, 목소리, 못 한 것 한 줄씩.
 
 **업로드는 하지 않는다** — 사용자가 사이트의 「올리기」 버튼으로 따로 실행한다. API 키·비밀번호는 어디에도 적지 않는다.

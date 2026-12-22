@@ -81,6 +81,18 @@ MODE = os.environ.get("HIGSMAKE_MODE", "auto")
 if MODE == "default":
     MODE = ""
 PROMPTS = ROOT / "prompts"
+
+
+# 에이전트가 쓸 브라우저 — 윈도우 노트북은 ego 브라우저, 리눅스 PC는 Claude in Chrome.
+# 환경변수 AGENT_BROWSER=ego|chrome 으로 바꿀 수 있다.
+AGENT_BROWSER = os.environ.get("AGENT_BROWSER") or ("ego" if os.name == "nt" else "chrome")
+
+
+def pick_browser(text):
+    """프롬프트의 <!--ego-->…<!--/ego--> · <!--chrome-->…<!--/chrome--> 중 이 PC 쪽만 남긴다."""
+    drop = "chrome" if AGENT_BROWSER == "ego" else "ego"
+    text = re.sub(rf"<!--{drop}-->\n.*?<!--/{drop}-->\n", "", text, flags=re.S)
+    return re.sub(rf"<!--/?{AGENT_BROWSER}-->\n", "", text)
 PLATFORMS = {"youtube", "tiktok", "instagram", "facebook"}
 ACTIVE = {"queued", "topic", "scripting", "visuals", "voice", "rendering", "reviewing", "uploading"}
 MIX_SLUG_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$")
@@ -176,7 +188,7 @@ def launch(kind, prompt_file, replace, title, extra=None, force=False, before=No
         job_id = new_job_id()
         if before:  # 작업 id 가 정해진 뒤 입력 파일을 옮기고, 지시서에 넣을 값을 더 받는다
             replace = {**replace, **(before(job_id) or {})}
-        prompt = (PROMPTS / prompt_file).read_text(encoding="utf-8").replace("{{JOB_ID}}", job_id)
+        prompt = pick_browser((PROMPTS / prompt_file).read_text(encoding="utf-8")).replace("{{JOB_ID}}", job_id)
         for k, v in replace.items():
             prompt = prompt.replace("{{" + k + "}}", v)
         job = {"id": job_id, "kind": kind, "status": "queued", "created": datetime.now().isoformat(timespec="seconds"),
