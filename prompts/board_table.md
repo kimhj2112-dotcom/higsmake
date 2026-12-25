@@ -7,6 +7,10 @@
 
 {{TABLE}}
 
+대본 전에 정한 인물 · 배경 · 소품 (샷리스트 — 「화면」 칸은 이 생김새를 그대로 따른다):
+
+{{SHOTLIST}}
+
 ## 할 일
 0. `python tools/job.py {{JOB_ID}} --status scripting --note "장면표 다듬기"` · `python tools/board.py show {{SLUG}}` 로 원문(`boards/{{SLUG}}/board.json` 의 `source_text`)도 본다.
 1. 장면마다 네 칸을 영상 연출가 눈으로 고친다. **장면 수와 순서, 사용자가 쓴 장면 글(text)은 바꾸지 않는다.**

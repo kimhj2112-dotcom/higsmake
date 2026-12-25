@@ -14,8 +14,19 @@ function tab(n) {
   n = String(n);
   document.querySelectorAll("#tabs [role=tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === n));
   document.querySelectorAll(".tab").forEach((p) => (p.hidden = p.dataset.panel !== n));
-  if (B) history.replaceState(null, "", `?slug=${B.slug}&tab=${n}`);
+  syncUrl(n);
   if (n === "2") renderEdit();
+  if (n === "1") renderShotLink();
+  $("#bJobs").hidden = n === "0";
+}
+
+function syncUrl(n) {
+  n = n ?? document.querySelector("#tabs [aria-selected=true]")?.dataset.tab ?? "0";
+  const p = new URLSearchParams();
+  if (B) p.set("slug", B.slug);
+  if (S) p.set("shots", S.slug);
+  p.set("tab", n);
+  history.replaceState(null, "", `?${p}`);
 }
 
 function fileUrl(f, at) { return f ? `${f}?v=${encodeURIComponent(at || "")}` : ""; }
@@ -35,6 +46,7 @@ function render() {
   $("#aspect").value = B.aspect;
   renderEdit(); renderGrid("sketch"); renderGrid("image"); renderGrid("video"); renderCredit(); renderFinal();
   $("#vModel").value = B.video_model || OPT.default_video_model; vNote();
+  renderShotLink();
 }
 
 function renderEdit() {
@@ -139,6 +151,7 @@ async function loadList() {
 
 async function openBoard(slug, move = true) {
   B = await api(`/api/board?slug=${encodeURIComponent(slug)}`);
+  if (B.shotlist && (!S || S.slug !== B.shotlist) && !sDirty) await openShots(B.shotlist).catch(() => {});
   dirty = false; render();
   if (move) tab(qs.get("tab") && qs.get("slug") === slug ? qs.get("tab") : STEP_TAB[B.stage] || 2);
   $("#pick").value = slug;
@@ -170,7 +183,7 @@ async function init() {
   $("#imgModel").textContent = OPT.image_model;
   $("#vModel").onchange = () => { vNote(); if (B) post("/api/board/save", { slug: B.slug, video_model: $("#vModel").value }).then((b) => (B = b)); };
   document.querySelectorAll("#tabs [role=tab]").forEach((b) => (b.onclick = () => {
-    if (!B && b.dataset.tab !== "1") return toast("먼저 장면표를 만들어 주세요");
+    if (!B && !["0", "1"].includes(b.dataset.tab)) return toast("먼저 장면표를 만들어 주세요");
     tab(b.dataset.tab);
   }));
   document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = async () => { if (dirty) await save(); tab(b.dataset.go); }));
@@ -181,8 +194,8 @@ async function init() {
     const text = $("#text").value.trim();
     if (!text) return toast("장면을 적어 주세요");
     try {
-      B = await post("/api/board/new", { text, title: $("#title").value, seconds: +$("#seconds").value || null, aspect: $("#aspect").value, style: $("#style").value });
-      dirty = false; render(); await loadList(); history.replaceState(null, "", `?slug=${B.slug}&tab=1`);
+      B = await post("/api/board/new", { text, title: $("#title").value, seconds: +$("#seconds").value || null, aspect: $("#aspect").value, style: $("#style").value, shotlist: S ? S.slug : null });
+      dirty = false; render(); await loadList(); syncUrl("1");
       toast(`${B.scenes.length}장면 장면표를 만들었어요`);
     } catch (err) { toast(err.message); }
   };
@@ -195,10 +208,12 @@ async function init() {
     try { await post("/api/board/join", { slug: B.slug }); toast("이어 붙이는 중"); loadJobs(); setTimeout(() => openBoard(B.slug, false), 6000); }
     catch (err) { toast(err.message); }
   };
-  $("#pick").onchange = () => { if ($("#pick").value) openBoard($("#pick").value); else { B = null; render(); tab(1); $("#text").value = ""; } };
+  $("#pick").onchange = () => { if ($("#pick").value) openBoard($("#pick").value); else { B = null; render(); tab(0); $("#text").value = ""; } };
   document.addEventListener("change", (e) => { if (e.target.matches(".sc input[type=file]")) upload(e.target); });
+  await initShots();
   await loadList();
-  if (qs.get("slug")) await openBoard(qs.get("slug")).catch(() => tab(1)); else tab(1);
+  // 보드를 열지 않았으면 ⓪ 샷리스트부터 (대본 전에 먼저)
+  if (qs.get("slug")) await openBoard(qs.get("slug")).catch(() => tab(0)); else tab(qs.get("tab") === "1" ? 1 : 0);
   loadJobs(); setInterval(loadJobs, 5000);
 }
 init();

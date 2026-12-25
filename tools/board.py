@@ -252,6 +252,8 @@ def update(slug, patch):
     for k in ("title", "style"):
         if isinstance(patch.get(k), str):
             b[k] = patch[k].strip()[:200]
+    if isinstance(patch.get("shotlist"), str) and (patch["shotlist"] == "" or SLUG_RE.match(patch["shotlist"])):
+        b["shotlist"] = patch["shotlist"]  # 대본 전에 만든 샷리스트 (shotlists/<slug>)
     b["seconds"] = max((s["end"] for s in b["scenes"]), default=0)
     return save(b)
 

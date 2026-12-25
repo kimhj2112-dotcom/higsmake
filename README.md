@@ -37,6 +37,12 @@ python tools/mix.py pack <slug>             # 캡컷 묶음
 필요한 것 (설치함): `npm i -g hyperframes` (+ `hyperframes browser ensure`), `winget install Gyan.FFmpeg` (ffprobe 포함), 자막 글꼴 Pretendard(자동으로 `data/fonts/`).
 HyperFrames 텔레메트리는 꺼 두었다 (`hyperframes telemetry disable`). mix.json 형식: `docs/MIX_SCHEMA.md`.
 
+## 📸 샷리스트 (board.html ⓪ 탭) — 대본 쓰기 전에 인물 · 배경 · 소품
+위 메뉴 **📸 샷리스트** (또는 장면 보드 ⓪ 탭). 아이콘 버튼을 누르면 기본 샷이 붙은 칸이 생긴다 — 👤 인물(얼굴 · 정면 · 뒷면) · 🏞 배경(전경 · 눈높이 · 디테일) · 🧸 소품(정면 · 45도 · 디테일). ＋ 샷 추가로 옆모습 같은 샷을 더 넣는다.
+샷마다 이미지 모델에 넣을 프롬프트가 이름 · 생김새 · 공통 스타일로 저절로 만들어지고(직접 고치면 그대로 둠 · ↺ 자동으로 되돌림), 만든 참고 그림을 ⬆ 그림으로 넣는다. ✨ Claude로 채우기는 「이야기」를 읽고 항목을 채운다(Paseo · 크레딧 안 씀 · `prompts/shotlist_fill.md`).
+「계속하기 → ① 장면 입력」으로 장면표를 만들면 그 보드에 샷리스트가 이어지고, 장면표 다듬기 · 장면 이미지 · 영상 지시서에 생김새가 들어간다.
+저장 `shotlists/<slug>/shotlist.json` (참고 그림 `ref/` 은 PC에만) · `tools/shotlist.py` (`new` · `show` · `add` · `set` · `shot` · `place` · `rm`).
+
 ## 🎬 장면 보드 (board.html) — 장면 글 → 장면표 → 밑그림 → 장면 이미지 → 영상
 메인 위 메뉴 **🎬 장면 보드**. 탭 다섯 개를 차례로 간다 (`boards/<slug>/board.json` · `tools/board.py` · 지시서 `prompts/board_*.md`).
 

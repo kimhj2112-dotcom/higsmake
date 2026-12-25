@@ -41,6 +41,14 @@ API
   POST /api/board/video      {"slug", "model", "credit_cap", "confirm": true}  고른 모델로 장면 영상 (크레딧)
   POST /api/board/join       {"slug"}                      장면 영상 이어 붙이기 → final.mp4
   PUT  /api/board/file?slug=&stage=sketch|image|video&scene=N&name=  (본문 = 파일)  손으로 만든 결과 넣기
+
+샷리스트 (board.html ⓪ 탭 · 대본 전에 인물 얼굴·정면·뒷면 / 배경 / 소품 참고 샷 · tools/shotlist.py)
+  GET  /api/shotlists        shotlists/index.json     GET /api/shotlist?slug=   shotlist.json   GET /api/shotlist/options  종류·기본 샷
+  POST /api/shotlist/new     {"title", "story", "style"}
+  POST /api/shotlist/add     {"slug", "kind": "character|place|prop"}   👤 · 🏞 · 🧸 버튼 — 기본 샷 붙은 항목 하나
+  POST /api/shotlist/save    {"slug", "rev", "title", "story", "style", "items": [...]}   (rev 가 다르면 409)
+  POST /api/shotlist/fill    {"slug"}                      Claude 가 이야기에서 인물·배경·소품을 채움 (Paseo · 크레딧 안 씀)
+  PUT  /api/shotlist/file?slug=&item=c1&shot=face&name=   (본문 = 그림)  참고 그림 넣기
 """
 import json
 import os
@@ -62,6 +70,7 @@ import clips as cliptool  # noqa: E402
 import higgs_models  # noqa: E402
 import mix_api  # noqa: E402
 import board as boardtool  # noqa: E402
+import shotlist as shottool  # noqa: E402
 
 _scan = {"running": False, "log": []}
 
@@ -348,7 +357,7 @@ def board_launch(step, b):
     prompt_file, kind, label = BOARD_STEPS[step]
     rep = {"SLUG": slug, "TITLE": (bd.get("title") or slug).replace("`", ""), "ASPECT": bd.get("aspect", "9:16"),
            "BOARD_DIR": str(boardtool.path_of(slug).resolve()).replace("\\", "/"),
-           "TABLE": boardtool.table_md(bd), "IMAGE_MODEL": boardtool.IMAGE_MODEL}
+           "TABLE": boardtool.table_md(bd), "IMAGE_MODEL": boardtool.IMAGE_MODEL, "SHOTLIST": shotlist_brief(bd)}
     extra = {"slug": slug, "topic": bd.get("title") or slug, "board_step": step}
     if step != "refine":
         if b.get("confirm") is not True:
@@ -378,6 +387,27 @@ def board_launch(step, b):
     if stage_now:
         boardtool.update(slug, {"stage": stage_now})
     return launch(kind, prompt_file, rep, f"higsmake 보드 {label} · {bd.get('title', slug)[:30]}", extra, force=bool(b.get("force")))
+
+
+def shotlist_brief(bd):
+    """보드에 이어 둔 샷리스트(대본 전에 정한 인물·배경·소품)를 지시서용 글로."""
+    if not bd.get("shotlist"):
+        return "(이어 둔 샷리스트 없음)"
+    try:
+        sl = shottool.load(bd["shotlist"])
+    except ValueError:
+        return "(이어 둔 샷리스트를 찾지 못함)"
+    return f"샷리스트 `{sl['slug']}` ({sl.get('title', '')}) — 장면마다 아래 생김새를 그대로 지킨다:\n" + shottool.brief(sl)
+
+
+def shotlist_fill(slug):
+    sl = shottool.load(slug)
+    if not (sl.get("story") or "").strip():
+        return 400, {"error": "먼저 「이야기」 칸에 한두 줄 적어 주세요 — Claude 가 거기서 인물·배경·소품을 골라요"}
+    return launch("shotlist-fill", "shotlist_fill.md",
+                  {"SLUG": slug, "TITLE": (sl.get("title") or slug).replace("`", ""), "STORY": sl["story"],
+                   "STYLE": sl.get("style") or "(없음)", "LIST": shottool.to_md(sl, prompts=False)},
+                  f"higsmake 샷리스트 채우기 · {sl.get('title', slug)[:30]}", {"slug": slug, "topic": sl.get("title") or slug})
 
 
 def board_bg(slug, kind, fn, done_msg):
@@ -509,6 +539,18 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(200, boardtool.load(q.get("slug", "")))
             except ValueError as e:
                 return self.send_json(404, {"error": str(e)})
+        if path == "/api/shotlists":
+            return self.send_json(200, read_json(shottool.SHOTLISTS / "index.json", {"shotlists": []}))
+        if path == "/api/shotlist/options":
+            return self.send_json(200, {"kinds": {k: {"label": v["label"], "icon": v["icon"], "shots": [x[1] for x in v["shots"]]}
+                                                  for k, v in shottool.KINDS.items()}})
+        if path == "/api/shotlist":
+            from urllib.parse import parse_qs, urlparse
+            q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+            try:
+                return self.send_json(200, shottool.load(q.get("slug", "")))
+            except ValueError as e:
+                return self.send_json(404, {"error": str(e)})
         if path == "/api/makelong/cast":
             return self.send_json(200, mix_api.makelong_cast())
         if path == "/api/variants":
@@ -528,6 +570,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.mix_post(path)
         if path.startswith("/api/board/"):
             return self.board_post(path)
+        if path.startswith("/api/shotlist/"):
+            return self.shotlist_post(path)
         b = self.body()
         if path == "/api/higgs/scan":
             return self.send_json(202, {"started": start_scan(), "scan": _scan})
@@ -618,6 +662,9 @@ class Handler(SimpleHTTPRequestHandler):
             if path == "/api/board/new":
                 bd = boardtool.create(str(b.get("text") or "")[:20000], b.get("seconds") or None, b.get("aspect") or "9:16",
                                       str(b.get("title") or ""), str(b.get("style") or ""))
+                if b.get("shotlist"):  # 대본 전에 만든 샷리스트를 이어 둔다
+                    shottool.load(b["shotlist"])
+                    bd = boardtool.update(bd["slug"], {"shotlist": b["shotlist"]})
                 return self.send_json(201, bd)
             slug = b.get("slug") or ""
             boardtool.load(slug)  # 없는 보드면 ValueError
@@ -634,6 +681,60 @@ class Handler(SimpleHTTPRequestHandler):
         except ValueError as e:
             return self.send_json(400, {"error": str(e)})
         return self.send_error(404)
+
+    def shotlist_post(self, path):
+        """샷리스트 POST — JSON 만 받는다."""
+        if "application/json" not in (self.headers.get("Content-Type") or ""):
+            return self.send_json(415, {"error": "JSON 으로 보내 주세요"})
+        b = self.body()
+        try:
+            if path == "/api/shotlist/new":
+                return self.send_json(201, shottool.create(str(b.get("title") or ""), str(b.get("story") or ""), str(b.get("style") or "")))
+            slug = b.get("slug") or ""
+            sl = shottool.load(slug)
+            if path == "/api/shotlist/add":
+                it = shottool.add_item(sl, b.get("kind"))
+                return self.send_json(201, {**shottool.save(sl), "added": it["id"]})
+            if path == "/api/shotlist/save":
+                return self.send_json(200, shottool.update(slug, b))
+            if path == "/api/shotlist/fill":
+                code, data = shotlist_fill(slug)
+                return self.send_json(code, data)
+        except shottool.ConflictError as e:
+            return self.send_json(409, {"error": str(e)})
+        except ValueError as e:
+            return self.send_json(400, {"error": str(e)})
+        return self.send_error(404)
+
+    def shotlist_put(self, u):
+        from urllib.parse import parse_qs
+        q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        name = Path(q.get("name", "ref.png")).name
+        ext = Path(name).suffix.lower()
+        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            slug = q.get("slug", "")
+            folder = shottool.path_of(slug)
+            shottool.load(slug)
+            if ext not in shottool.IMAGE_EXT or not 0 < n <= 50 * 1024 * 1024:
+                return self.send_json(400, {"error": "참고 그림은 png·jpg·webp (50MB 이하)"})
+            tmp = folder / "_tmp" / f"upload_{uuid.uuid4().hex[:6]}{ext}"
+            tmp.parent.mkdir(parents=True, exist_ok=True)
+            with open(tmp, "wb") as f:
+                left = n
+                while left > 0:
+                    chunk = self.rfile.read(min(1 << 20, left))
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    left -= len(chunk)
+            try:
+                info = shottool.place(slug, q.get("item", ""), q.get("shot", ""), tmp, f"upload:{name}")
+            finally:
+                tmp.unlink(missing_ok=True)
+        except ValueError as e:
+            return self.send_json(400, {"error": str(e)})
+        return self.send_json(201, info)
 
     def board_put(self, u):
         from urllib.parse import parse_qs
@@ -672,6 +773,8 @@ class Handler(SimpleHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path == "/api/board/file":
             return self.board_put(u)
+        if u.path == "/api/shotlist/file":
+            return self.shotlist_put(u)
         if u.path != "/api/clip":
             return self.send_error(404)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}

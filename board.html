@@ -10,19 +10,20 @@
 <body>
   <header class="topbar">
     <a class="brand" href="./"><span class="rec"></span>higsmake</a>
-    <nav><a href="./">쇼츠 작업실</a><a href="board.html" aria-current="page">🎬 장면 보드</a><a href="studio.html">🎛 믹스 스튜디오</a></nav>
+    <nav><a href="./">쇼츠 작업실</a><a href="board.html?tab=0">📸 샷리스트</a><a href="board.html" aria-current="page">🎬 장면 보드</a><a href="studio.html">🎛 믹스 스튜디오</a></nav>
   </header>
 
   <main class="wrap board">
     <div class="b-head">
       <div>
         <h1 class="b-title">장면 보드</h1>
-        <p class="hint">장면 글 → 장면표(시간·화면·소리·카메라) → 화면 고치기 → 힉스필드 덩어리 밑그림 → Nano Banana 3 장면 이미지 → 영상(기본 Muse Video 2)</p>
+        <p class="hint">📸 샷리스트(인물 얼굴·정면·뒷면 · 배경 · 소품) → 장면 글 → 장면표(시간·화면·소리·카메라) → 화면 고치기 → 힉스필드 덩어리 밑그림 → Nano Banana 3 장면 이미지 → 영상(기본 Muse Video 2)</p>
       </div>
       <label class="b-pick"><small>만든 보드</small><select id="pick" aria-label="만든 보드 열기"><option value="">+ 새 보드</option></select></label>
     </div>
 
     <nav class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="0">⓪ 📸 샷리스트 <small>대본 전</small></button>
       <button role="tab" data-tab="1">① 장면 입력 · 장면표</button>
       <button role="tab" data-tab="2">② 화면 고치기</button>
       <button role="tab" data-tab="3">③ 덩어리 밑그림</button>
@@ -30,8 +31,34 @@
       <button role="tab" data-tab="5">⑤ 영상</button>
     </nav>
 
+    <!-- ⓪ 샷리스트 (대본 전) -->
+    <section class="tab" data-panel="0">
+      <p class="hint">대본(장면 글)을 쓰기 <b>전에</b> 등장인물 · 배경 · 소품의 참고 샷을 먼저 정해요. 아래 아이콘을 누르면 기본 샷이 붙은 칸이 생겨요 — 인물은 <b>얼굴 · 정면 · 뒷면</b>, 배경은 <b>전경 · 눈높이 · 디테일</b>, 소품은 <b>정면 · 45도 · 디테일</b>. 샷마다 이미지 모델에 넣을 프롬프트가 저절로 만들어지고, 만든 참고 그림을 넣어 둘 수 있어요. 여기서 정한 생김새는 장면표 · 장면 이미지 · 영상 단계가 그대로 따라요. (크레딧 안 씀)</p>
+      <div class="form">
+        <label><small>샷리스트</small><select id="sPick" aria-label="만든 샷리스트 열기"><option value="">+ 새 샷리스트</option></select></label>
+        <label><small>제목</small><input id="sTitle" maxlength="60" placeholder="예: 비 오는 날의 고백"></label>
+        <label><small>공통 스타일 (모든 샷에 붙음 · 선택)</small><input id="sStyle" maxlength="200" placeholder="예: 실사, 따뜻한 필름 톤"></label>
+        <label class="full"><small>이야기 (한두 줄 · ✨ Claude로 채우기에 씀)</small><textarea id="sStory" rows="2" maxlength="4000" placeholder="예: 20대 바리스타가 비 오는 밤 카페 문을 닫다가, 우산을 놓고 간 손님을 쫓아 거리로 나간다"></textarea></label>
+      </div>
+      <div class="s-add" role="group" aria-label="샷리스트에 추가">
+        <button class="icon-btn" data-add="character" title="등장인물 — 얼굴 · 정면 · 뒷면 샷"><span class="ic" aria-hidden="true">👤</span><b>인물</b><small>얼굴 · 정면 · 뒷면</small></button>
+        <button class="icon-btn" data-add="place" title="배경이 되는 곳 — 전경 · 눈높이 · 디테일 샷"><span class="ic" aria-hidden="true">🏞</span><b>배경</b><small>전경 · 눈높이 · 디테일</small></button>
+        <button class="icon-btn" data-add="prop" title="소품 — 정면 · 45도 · 디테일 샷"><span class="ic" aria-hidden="true">🧸</span><b>소품</b><small>정면 · 45도 · 디테일</small></button>
+        <button class="icon-btn alt" id="sFill" title="이야기를 읽고 Claude 가 인물 · 배경 · 소품을 채워요 (Paseo · 크레딧 안 씀)"><span class="ic" aria-hidden="true">✨</span><b>Claude로 채우기</b><small>이야기 → 항목</small></button>
+      </div>
+      <p class="hint" id="sJob"></p>
+      <div id="sItems"></div>
+      <div class="actions">
+        <button class="btn" id="sSave">💾 저장</button>
+        <button class="btn" id="sCopy" title="샷 프롬프트 전체를 마크다운으로 복사">📋 프롬프트 전체 복사</button>
+        <button class="btn primary" id="sGo">계속하기 → ① 장면 입력 (대본)</button>
+        <small class="hint" id="sState"></small>
+      </div>
+    </section>
+
     <!-- ① 장면 입력 -->
     <section class="tab" data-panel="1">
+      <div class="s-link" id="shotLink"></div>
       <div class="form">
         <label class="full"><small>장면 (한 줄에 한 장면 · 앞 번호는 있어도 되고 없어도 됨)</small>
           <textarea id="text" rows="8" maxlength="20000" placeholder="1. 새벽의 도시 전경, 안개가 낀 거리&#10;2. 주인공이 창가에서 커피를 마시며 밖을 본다&#10;3. 휴대폰에 온 메시지를 손으로 넘긴다&#10;4. 비 오는 거리를 달려 나간다"></textarea></label>
@@ -87,13 +114,14 @@
       <div id="final"></div>
     </section>
 
-    <section class="b-jobs">
+    <section class="b-jobs" id="bJobs">
       <h2 class="hint">진행 상황</h2>
       <div class="jobs" id="jobs"></div>
     </section>
   </main>
   <div class="toast" id="toast"></div>
   <script src="assets/common.js"></script>
+  <script src="assets/shotlist.js"></script>
   <script src="assets/board.js"></script>
 </body>
 </html>

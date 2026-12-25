@@ -37,3 +37,7 @@ boards/*/image/
 boards/*/video/
 boards/*/blockout/
 boards/*/*.mp4
+
+# 샷리스트 — 참고 그림은 PC에만 (shotlist.json 만 올린다)
+shotlists/*/ref/
+shotlists/*/_tmp/
