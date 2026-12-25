@@ -29,3 +29,11 @@ venv/
 node_modules/
 .env
 logs/*.pid
+
+# 장면 보드 — 만든 그림·영상은 PC에만 (board.json · 장면표만 올린다)
+boards/*/_tmp/
+boards/*/sketch/
+boards/*/image/
+boards/*/video/
+boards/*/blockout/
+boards/*/*.mp4

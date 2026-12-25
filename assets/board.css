@@ -1,0 +1,53 @@
+/* 장면 보드 */
+.board { padding: 28px 0 60px; }
+.b-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.b-title { font-size: clamp(28px, 4vw, 40px); margin: 0 0 4px; }
+.b-pick, .form label, .credit label { display: grid; gap: 4px; font-size: 14px; }
+.b-pick small, .form small, .credit small { color: var(--sub); font-size: 12px; }
+.board select, .board input, .board textarea { background: var(--bg2); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 9px 11px; font: inherit; min-width: 0; }
+.board textarea { resize: vertical; width: 100%; line-height: 1.5; }
+.board :is(select, input, textarea):focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+
+.tabs { display: flex; gap: 6px; margin: 22px 0 18px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.tabs button { background: none; border: 0; color: var(--sub); padding: 10px 14px; border-bottom: 3px solid transparent; white-space: nowrap; font-weight: 600; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--accent); }
+.tabs button:hover { color: var(--ink); }
+
+.form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.form .full { grid-column: 1 / -1; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; align-items: center; }
+
+.stbl { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; background: var(--card); border-radius: 14px; overflow: hidden; }
+.stbl th, .stbl td { border-bottom: 1px solid var(--line); padding: 10px; text-align: left; vertical-align: top; }
+.stbl th { color: var(--sub); font-weight: 600; font-size: 12px; background: var(--bg2); }
+.stbl td:first-child { width: 1%; font-weight: 800; color: var(--yellow); }
+.stbl td.t { white-space: nowrap; }
+.stbl.edit td.t input { width: 76px; display: block; margin-bottom: 6px; }
+.stbl.edit td:nth-child(3) { width: 40%; }
+.stbl.edit td:first-child { width: 130px; min-width: 110px; }
+.stbl .src { font-weight: 400; color: var(--sub); font-size: 12px; max-width: 140px; margin-top: 4px; white-space: normal; }
+
+.credit { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 14px 0; }
+.c-row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 6px; }
+.c-row input[type=number] { width: 120px; }
+.credit .ok { display: flex; gap: 8px; align-items: center; flex: 1 1 260px; }
+
+.scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.sc { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.sc .pic { position: relative; aspect-ratio: var(--ar, 9 / 16); background: var(--bg2); }
+.sc .pic :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sc .pic .ghost { opacity: .35; filter: grayscale(1); }
+.sc .tag { position: absolute; left: 8px; top: 8px; font-size: 11px; background: rgba(0,0,0,.7); padding: 2px 8px; border-radius: 8px; }
+.sc .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--sub); font-size: 13px; }
+.sc figcaption { padding: 10px; font-size: 13px; }
+.sc figcaption small { color: var(--sub); }
+.sc .btn.mini { margin: 8px 0 0; }
+
+.fin { width: min(360px, 100%); border-radius: 16px; background: #000; }
+.b-jobs { margin-top: 30px; }
+@media (max-width: 720px) {
+  .form { grid-template-columns: 1fr; }
+  .stbl.edit, .stbl.edit tbody, .stbl.edit tr, .stbl.edit td { display: block; width: 100% !important; }
+  .stbl.edit thead { display: none; }
+  .stbl.edit td.t input { display: inline-block; }
+}

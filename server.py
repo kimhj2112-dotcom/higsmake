@@ -29,6 +29,18 @@ API
   POST /api/mix/make      폼 값 → Paseo 로 믹스 제작 에이전트
   POST /api/mix/assemble  {"slug"}   이 PC 에서 다시 합치기 + 캡컷 묶음
   POST /api/mix/capcut    {"slug"}   ego 브라우저로 캡컷 웹 편집기에 묶음 올리기 (prompts/capcut_mix.md)
+
+장면 보드 (board.html · 장면 글 → 장면표 → 화면 고치기 → 힉스필드 밑그림 → Nano Banana 3 이미지 → 영상(기본 Muse Video 2) · tools/board.py)
+  GET  /api/boards           boards/index.json        GET /api/board?slug=   board.json      GET /api/board/options  영상 모델 등
+  POST /api/board/new        {"text", "seconds", "aspect", "title", "style"}   → 장면 수에 맞춘 장면표 (시간·화면·소리·카메라)
+  POST /api/board/save       {"slug", "scenes": [{"n", "visual", ...}], "video_model", "stage"}
+  POST /api/board/refine     {"slug"}                      Claude 가 장면표를 다듬음 (Paseo · 크레딧 안 씀)
+  POST /api/board/blockout   {"slug"}                      이 PC 에서 덩어리 참고 그림 (무료)
+  POST /api/board/sketch     {"slug", "credit_cap", "confirm": true}   힉스필드 밑그림 도구로 장면별 덩어리 밑그림 (크레딧)
+  POST /api/board/image      {"slug", "credit_cap", "confirm": true}   Nano Banana 3 로 실제 장면 이미지 (크레딧)
+  POST /api/board/video      {"slug", "model", "credit_cap", "confirm": true}  고른 모델로 장면 영상 (크레딧)
+  POST /api/board/join       {"slug"}                      장면 영상 이어 붙이기 → final.mp4
+  PUT  /api/board/file?slug=&stage=sketch|image|video&scene=N&name=  (본문 = 파일)  손으로 만든 결과 넣기
 """
 import json
 import os
@@ -49,6 +61,7 @@ import variant as variants  # noqa: E402
 import clips as cliptool  # noqa: E402
 import higgs_models  # noqa: E402
 import mix_api  # noqa: E402
+import board as boardtool  # noqa: E402
 
 _scan = {"running": False, "log": []}
 
@@ -313,6 +326,80 @@ def mix_capcut(slug):
                   f"higsmake 캡컷 · {slug}", {"slug": slug, "topic": m.get("title") or slug}, force=True)
 
 
+# ── 장면 보드 ─────────────────────────────────────────
+BOARD_STEPS = {  # 단계: (지시서, 작업 종류, 제목)
+    "refine": ("board_table.md", "board-refine", "장면표 다듬기"),
+    "sketch": ("board_sketch.md", "board-sketch", "밑그림"),
+    "image": ("board_image.md", "board-image", "장면 이미지"),
+    "video": ("board_video.md", "board-video", "장면 영상"),
+}
+MAX_BOARD_FILE = 500 * 1024 * 1024
+
+
+def board_options():
+    return {"video_models": boardtool.VIDEO_MODELS, "default_video_model": boardtool.DEFAULT_VIDEO_MODEL,
+            "image_model": boardtool.IMAGE_MODEL, "aspects": list(boardtool.ASPECTS), "stages": boardtool.STAGES}
+
+
+def board_launch(step, b):
+    """힉스필드 단계는 사이트에서 크레딧 한도를 정하고 「크레딧 사용」에 체크해야만 실행 (충전·요금제 변경은 지시서가 막는다)."""
+    slug = b.get("slug") or ""
+    bd = boardtool.load(slug)
+    prompt_file, kind, label = BOARD_STEPS[step]
+    rep = {"SLUG": slug, "TITLE": (bd.get("title") or slug).replace("`", ""), "ASPECT": bd.get("aspect", "9:16"),
+           "BOARD_DIR": str(boardtool.path_of(slug).resolve()).replace("\\", "/"),
+           "TABLE": boardtool.table_md(bd), "IMAGE_MODEL": boardtool.IMAGE_MODEL}
+    extra = {"slug": slug, "topic": bd.get("title") or slug, "board_step": step}
+    if step != "refine":
+        if b.get("confirm") is not True:
+            return 400, {"error": "힉스필드 크레딧이 드는 단계예요 — 크레딧 한도를 정하고 「크레딧 사용」에 체크해 주세요"}
+        try:
+            cap = float(b.get("credit_cap"))
+        except (TypeError, ValueError):
+            cap = -1
+        if not 0 < cap <= 2000:
+            return 400, {"error": "크레딧 한도는 1~2000 사이 숫자로 적어 주세요"}
+        rep["CREDIT_CAP"] = f"{cap:g}"
+        extra["credit_cap"] = cap
+        need = {"image": "sketch", "video": "image"}.get(step)
+        if need and not any((s.get(need) or {}).get("file") or (need == "sketch" and s.get("blockout")) for s in bd["scenes"]):
+            return 400, {"error": f"먼저 앞 단계({ {'sketch': '밑그림', 'image': '장면 이미지'}[need] })를 만들어 주세요"}
+    if step == "video":
+        mid = b.get("model") or bd.get("video_model") or boardtool.DEFAULT_VIDEO_MODEL
+        m = next((x for x in boardtool.VIDEO_MODELS if x["id"] == mid), None)
+        if not m:
+            return 400, {"error": f"모르는 영상 모델: {mid}"}
+        boardtool.update(slug, {"video_model": mid})
+        rep.update(VIDEO_MODEL=m["label"], VIDEO_MODEL_ID=mid, MIN_SEC=str(m["min"]), MAX_SEC=str(m["max"]),
+                   SOUND="이 모델은 소리까지 만든다 — 프롬프트에 장면의 「소리」 칸을 넣는다" if m["sound"]
+                   else "이 모델은 소리를 만들지 않는다 — 소리 칸은 나중에 편집에서 넣으므로 프롬프트에서 뺀다")
+        extra["model"] = mid
+    stage_now = {"sketch": "sketch", "image": "image", "video": "video"}.get(step)
+    if stage_now:
+        boardtool.update(slug, {"stage": stage_now})
+    return launch(kind, prompt_file, rep, f"higsmake 보드 {label} · {bd.get('title', slug)[:30]}", extra, force=bool(b.get("force")))
+
+
+def board_bg(slug, kind, fn, done_msg):
+    """이 PC 에서 바로 하는 일(덩어리 그림 · 이어 붙이기)을 뒤에서."""
+    job_id = new_job_id()
+    with lock:
+        jobs = read_json(JOBS_FILE, [])
+        jobs.append({"id": job_id, "kind": kind, "status": "rendering", "slug": slug, "topic": slug,
+                     "created": datetime.now().isoformat(timespec="seconds")})
+        write_json(JOBS_FILE, jobs)
+
+    def work():
+        try:
+            fn(slug)
+            set_job(job_id, status="done", log=done_msg)
+        except Exception as e:  # noqa: BLE001
+            set_job(job_id, status="failed", log=str(e)[-600:])
+
+    threading.Thread(target=work, daemon=True).start()
+    return {"id": job_id, "status": "rendering", "slug": slug}
+
+
 class Handler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".mp4": "video/mp4", ".srt": "text/plain; charset=utf-8",
                       ".md": "text/plain; charset=utf-8", ".json": "application/json; charset=utf-8"}
@@ -411,6 +498,17 @@ class Handler(SimpleHTTPRequestHandler):
             if fp.suffix in (".mp4", ".webm"):
                 return self.send_file(fp)
             return self.send_file(fp)
+        if path == "/api/boards":
+            return self.send_json(200, read_json(boardtool.BOARDS / "index.json", {"boards": []}))
+        if path == "/api/board/options":
+            return self.send_json(200, board_options())
+        if path == "/api/board":
+            from urllib.parse import parse_qs, urlparse
+            q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+            try:
+                return self.send_json(200, boardtool.load(q.get("slug", "")))
+            except ValueError as e:
+                return self.send_json(404, {"error": str(e)})
         if path == "/api/makelong/cast":
             return self.send_json(200, mix_api.makelong_cast())
         if path == "/api/variants":
@@ -428,6 +526,8 @@ class Handler(SimpleHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path.startswith("/api/mix/"):
             return self.mix_post(path)
+        if path.startswith("/api/board/"):
+            return self.board_post(path)
         b = self.body()
         if path == "/api/higgs/scan":
             return self.send_json(202, {"started": start_scan(), "scan": _scan})
@@ -509,10 +609,69 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(code, data)
         return self.send_error(404)
 
+    def board_post(self, path):
+        """장면 보드 POST — JSON 만 받는다 (다른 사이트가 몰래 보내지 못하게)."""
+        if "application/json" not in (self.headers.get("Content-Type") or ""):
+            return self.send_json(415, {"error": "JSON 으로 보내 주세요"})
+        b = self.body()
+        try:
+            if path == "/api/board/new":
+                bd = boardtool.create(str(b.get("text") or "")[:20000], b.get("seconds") or None, b.get("aspect") or "9:16",
+                                      str(b.get("title") or ""), str(b.get("style") or ""))
+                return self.send_json(201, bd)
+            slug = b.get("slug") or ""
+            boardtool.load(slug)  # 없는 보드면 ValueError
+            if path == "/api/board/save":
+                return self.send_json(200, boardtool.update(slug, b))
+            if path == "/api/board/blockout":
+                return self.send_json(201, board_bg(slug, "board-blockout", boardtool.blockout, "덩어리 참고 그림 완료"))
+            if path == "/api/board/join":
+                return self.send_json(201, board_bg(slug, "board-join", boardtool.join, "장면 영상 이어 붙이기 완료 → final.mp4"))
+            step = path.rsplit("/", 1)[-1]
+            if step in BOARD_STEPS:
+                code, data = board_launch(step, b)
+                return self.send_json(code, data)
+        except ValueError as e:
+            return self.send_json(400, {"error": str(e)})
+        return self.send_error(404)
+
+    def board_put(self, u):
+        from urllib.parse import parse_qs
+        q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        name = Path(q.get("name", "file")).name
+        ext = Path(name).suffix.lower()
+        n = int(self.headers.get("Content-Length") or 0)
+        stage = q.get("stage", "")
+        try:
+            slug = q.get("slug", "")
+            folder = boardtool.path_of(slug)
+            boardtool.load(slug)
+            if stage not in boardtool.STAGE_EXT or ext not in boardtool.STAGE_EXT[stage] or not 0 < n <= MAX_BOARD_FILE:
+                return self.send_json(400, {"error": "밑그림·이미지는 png·jpg·webp, 영상은 mp4·mov·webm (500MB 이하)"})
+            tmp = folder / "_tmp" / f"upload_{uuid.uuid4().hex[:6]}{ext}"
+            tmp.parent.mkdir(parents=True, exist_ok=True)
+            with open(tmp, "wb") as f:
+                left = n
+                while left > 0:
+                    chunk = self.rfile.read(min(1 << 20, left))
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    left -= len(chunk)
+            try:
+                info = boardtool.place(slug, stage, int(q.get("scene", "0") or 0), tmp, f"upload:{name}")
+            finally:
+                tmp.unlink(missing_ok=True)
+        except ValueError as e:
+            return self.send_json(400, {"error": str(e)})
+        return self.send_json(201, info)
+
     def do_PUT(self):
         """힉스필드 클립을 손으로 넣기: PUT /api/clip?slug=...&scene=2&name=xxx.mp4 (본문 = 영상 파일)."""
         from urllib.parse import parse_qs, urlparse
         u = urlparse(self.path)
+        if u.path == "/api/board/file":
+            return self.board_put(u)
         if u.path != "/api/clip":
             return self.send_error(404)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}

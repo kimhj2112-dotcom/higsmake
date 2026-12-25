@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>higsmake · 장면 보드</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/board.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="rec"></span>higsmake</a>
+    <nav><a href="./">쇼츠 작업실</a><a href="board.html" aria-current="page">🎬 장면 보드</a><a href="studio.html">🎛 믹스 스튜디오</a></nav>
+  </header>
+
+  <main class="wrap board">
+    <div class="b-head">
+      <div>
+        <h1 class="b-title">장면 보드</h1>
+        <p class="hint">장면 글 → 장면표(시간·화면·소리·카메라) → 화면 고치기 → 힉스필드 덩어리 밑그림 → Nano Banana 3 장면 이미지 → 영상(기본 Muse Video 2)</p>
+      </div>
+      <label class="b-pick"><small>만든 보드</small><select id="pick" aria-label="만든 보드 열기"><option value="">+ 새 보드</option></select></label>
+    </div>
+
+    <nav class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="1">① 장면 입력 · 장면표</button>
+      <button role="tab" data-tab="2">② 화면 고치기</button>
+      <button role="tab" data-tab="3">③ 덩어리 밑그림</button>
+      <button role="tab" data-tab="4">④ 장면 이미지</button>
+      <button role="tab" data-tab="5">⑤ 영상</button>
+    </nav>
+
+    <!-- ① 장면 입력 -->
+    <section class="tab" data-panel="1">
+      <div class="form">
+        <label class="full"><small>장면 (한 줄에 한 장면 · 앞 번호는 있어도 되고 없어도 됨)</small>
+          <textarea id="text" rows="8" maxlength="20000" placeholder="1. 새벽의 도시 전경, 안개가 낀 거리&#10;2. 주인공이 창가에서 커피를 마시며 밖을 본다&#10;3. 휴대폰에 온 메시지를 손으로 넘긴다&#10;4. 비 오는 거리를 달려 나간다"></textarea></label>
+        <label><small>제목 (비우면 첫 장면)</small><input id="title" maxlength="60"></label>
+        <label><small>전체 길이(초 · 비우면 장면당 5초)</small><input id="seconds" type="number" min="3" max="600" step="1" placeholder="30"></label>
+        <label><small>화면 비율</small><select id="aspect"><option>9:16</option><option>16:9</option><option>1:1</option></select></label>
+        <label class="full"><small>공통 분위기 · 스타일 (모든 장면에 붙음 · 선택)</small><input id="style" maxlength="200" placeholder="예: 따뜻한 필름 톤, 35mm, 해 질 녘 빛"></label>
+      </div>
+      <div class="actions"><button class="btn primary" id="btnNew">📋 장면표 만들기</button></div>
+      <div id="table1"></div>
+      <div class="actions" id="act1" hidden>
+        <button class="btn" id="btnRefine" title="Paseo 로 Claude 가 시간·화면·소리·카메라를 연출가 눈으로 다듬어요 (크레딧 안 씀)">✨ Claude로 다듬기</button>
+        <button class="btn primary" data-go="2">계속하기 → 화면 고치기</button>
+      </div>
+    </section>
+
+    <!-- ② 화면 고치기 -->
+    <section class="tab" data-panel="2">
+      <p class="hint">칸을 눌러 바로 고치세요. <b>화면</b> 칸이 다음 단계(밑그림 · 장면 이미지)의 그림 설명이 됩니다. 시간·소리·카메라도 고칠 수 있어요.</p>
+      <div id="table2"></div>
+      <div class="actions">
+        <button class="btn" id="btnSave">💾 저장</button>
+        <button class="btn primary" id="btnGo3">계속하기 → 힉스필드 밑그림</button>
+      </div>
+    </section>
+
+    <!-- ③ 밑그림 -->
+    <section class="tab" data-panel="3">
+      <p class="hint">힉스필드의 <b>밑그림(그리기) 도구</b>로 장면마다 카메라 구도만 잡은 회색 <b>덩어리</b> 그림을 만들어요. 먼저 이 PC에서 무료 참고 그림을 만들어 힉스필드에 올립니다.</p>
+      <div class="actions"><button class="btn" id="btnBlock">🧱 무료 참고 그림 만들기 (이 PC)</button></div>
+      <div class="credit" data-step="sketch"></div>
+      <div class="scenes" id="grid3"></div>
+      <div class="actions"><button class="btn primary" data-go="4">계속하기 → 장면 이미지</button></div>
+    </section>
+
+    <!-- ④ 장면 이미지 -->
+    <section class="tab" data-panel="4">
+      <p class="hint">힉스필드 <b id="imgModel">Nano Banana 3</b>로 밑그림 구도를 지키며 실제 장면 같은 이미지를 만들어요. 이 이미지가 영상의 첫 프레임이 됩니다.</p>
+      <div class="credit" data-step="image"></div>
+      <div class="scenes" id="grid4"></div>
+      <div class="actions"><button class="btn primary" data-go="5">계속하기 → 영상</button></div>
+    </section>
+
+    <!-- ⑤ 영상 -->
+    <section class="tab" data-panel="5">
+      <div class="form">
+        <label class="full"><small>영상 모델 (힉스필드)</small><select id="vModel" aria-label="영상 모델"></select></label>
+      </div>
+      <p class="hint" id="vNote"></p>
+      <div class="credit" data-step="video"></div>
+      <div class="scenes" id="grid5"></div>
+      <div class="actions"><button class="btn" id="btnJoin">🎞 장면 영상 이어 붙이기</button></div>
+      <div id="final"></div>
+    </section>
+
+    <section class="b-jobs">
+      <h2 class="hint">진행 상황</h2>
+      <div class="jobs" id="jobs"></div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script src="assets/common.js"></script>
+  <script src="assets/board.js"></script>
+</body>
+</html>
