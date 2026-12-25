@@ -49,6 +49,9 @@ def run(prompt, model, timeout):
     exe = shutil.which("gemini")
     if not exe:
         return None, "gemini CLI 없음 (npm install -g @google/gemini-cli)", False
+    import gemini_gate as gate
+    if not gate.free_key_set():  # 지금 GEMINI_API_KEY 는 결제가 붙어 있어 돈이 든다 → CLI 대신 브라우저 제미나이(무료)로
+        return None, "무료 제미나이 키가 아직 없어서 CLI 를 쓰지 않음 (결제 키라 돈이 듦) → 브라우저 제미나이로", False
     args = [exe, "--skip-trust", "--approval-mode", "plan", "-o", "json", "-p", "위 요청에 답해줘."]
     if model and model != "auto":
         args[1:1] = ["-m", model]
