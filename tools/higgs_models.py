@@ -24,17 +24,22 @@ from common import DATA, read_json, write_json  # noqa: E402
 
 CATALOG_FILE = DATA / "higgs_models.json"
 DEFAULT_MODEL = "magi_2:1080p"
-CHECKED = "2026-12-13"
+CHECKED = "2026-12-25"
 
-# 요금제 (higgsfield.ai/pricing · ego 브라우저 · 2026-12-13). 월 결제 / 연 결제 시 월 환산, US$ · 세금 별도
+# 요금제 (higgsfield.ai/pricing.md · Claude in Chrome · 2026-12-25 · 미국 기준 US$ · 세금 별도)
+# monthly = 월 결제 정가(첫 달 할인은 first), yearly = 연 결제 시 월 환산
 PLANS = [
     {"id": "starter", "label": "Starter", "monthly": 19, "yearly": 19, "credits": 270,
      "note": "동시 생성 영상 2 · 일부 모델만 (Seedance 2.0 Fast·Mini 등)"},
-    {"id": "plus", "label": "Plus", "monthly": 59, "yearly": 35, "credits": 1200, "note": "모든 모델 · 동시 생성 영상 6"},
-    {"id": "ultra", "label": "Ultra", "monthly": 129, "yearly": 59, "credits": 3000,
-     "note": "모든 모델 · 무제한 동시 생성 · 첫 달 US$89"},
+    {"id": "plus", "label": "Plus", "monthly": 59, "first": 47, "yearly": 30, "credits": 1200,
+     "note": "모든 모델 · 동시 생성 영상 6 · 첫 달 US$47"},
+    {"id": "ultra", "label": "Ultra 3000", "monthly": 129, "first": 79, "yearly": 45, "credits": 3000,
+     "note": "모든 모델 · 무제한 동시 생성 · 첫 달 US$79"},
+    {"id": "ultra6000", "label": "Ultra 6000", "monthly": 250, "first": 150, "yearly": 80, "credits": 6000, "note": ""},
+    {"id": "ultra9000", "label": "Ultra 9000", "monthly": 375, "first": 225, "yearly": 115, "credits": 9000, "note": ""},
 ]
-PLANS_NOTE = ("요금제의 무제한 모델·무료 생성은 higgsfield.ai 웹에서만 되고, CLI 로 만들면 크레딧이 든다. "
+PLANS_NOTE = ("요금제의 무제한 모델·무료 생성은 higgsfield.ai 웹에서 사람이 직접 할 때만 된다 — CLI·MCP 는 크레딧이 들고, "
+              "자동화 도구로 무제한을 쓰는 것은 약관상 금지(에이전트 생성은 크레딧으로). 구독 크레딧은 다음 달로 넘어가지 않는다. "
               "이 계정의 lite 는 지금 판매 목록에 없는 예전 요금제다. 충전·요금제 변경은 사이트에서 직접.")
 
 # 글→영상(text-to-video)으로 쓸 수 있는 모델. web = 요금제 페이지의 클립당 크레딧 {화질: 크레딧}, sec = 그 값의 길이(초)
