@@ -281,6 +281,8 @@ def make_trees(seed=7):
             continue
         if np.min(np.sum((cams - (x, z)) ** 2, axis=1)) < 14 ** 2:
             continue
+        if 3 < x < SIDE_CAM[0] + 6 and 128 < z < 182:   # 5번 장면 카메라와 미끄러지는 차 사이
+            continue
         # 꺾인 뒤 오른쪽은 트인 설원 (나무 드묾)
         if x > 9 and z > Z_TURN - 15 and z < 290 and rnd.random() < 0.93:
             continue
