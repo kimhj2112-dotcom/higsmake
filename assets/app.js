@@ -33,6 +33,35 @@ async function loadShorts() {
   observe();
 }
 
+// 장면 보드 — 대본(장면 글) → 장면표 → 덩어리 모션 → 🎬 최종 영상. 어디까지 왔는지 보여 주고 그 탭으로 이어 간다
+const B_FLOW = [["table", "장면표"], ["motion", "덩어리 모션"], ["sketch", "밑그림"], ["image", "장면 이미지"], ["video", "영상"], ["final", "final.mp4"]];
+const B_TAB = { table: 1, edit: 2, motion: 3, sketch: 3, image: 4, video: 5, done: 5 };
+async function loadBoards() {
+  let list = [];
+  try { list = (await api("api/boards")).boards || []; } catch { return; }
+  if (!list.length) return;
+  $("#boards").hidden = false;
+  const top = list[0], r = $("#resume");
+  r.hidden = false; r.href = "#boards";
+  r.innerHTML = `🎬 이어서 만들기 · <b>${esc(top.title || top.slug)}</b>${list.length > 1 ? ` 외 ${list.length - 1}개` : ""} →`;
+  $("#bGrid").innerHTML = list.map((b) => {
+    const d = b.done || {};
+    const have = { table: true, motion: !!b.animatic, sketch: d.sketch > 0, image: d.image > 0, video: d.video > 0, final: !!b.final };
+    const next = B_FLOW.find(([k]) => !have[k]);
+    const nextTxt = !next ? "완성 — final.mp4 보기" : next[0] === "motion" ? "다음: 🎞 덩어리 모션 만들기" : next[0] === "sketch" ? "다음: 🎬 최종 영상 만들기 (아이콘 한 번)" : `진행 중: ${next[1]}`;
+    const tabN = b.final ? 5 : B_TAB[b.stage] || 2;
+    const href = `board.html?slug=${encodeURIComponent(b.slug)}${b.shotlist ? `&shots=${encodeURIComponent(b.shotlist)}` : ""}&tab=${tabN}`;
+    return `<a class="bcard reveal" href="${href}">
+      <div class="bthumb" style="--ar:${esc((b.aspect || "16:9").replace(":", " / "))}">${b.thumb ? `<img src="${esc(b.thumb)}?v=${encodeURIComponent(b.updated || "")}" alt="" loading="lazy">` : ""}
+        ${b.animatic ? `<span class="tag">🎞 덩어리 모션</span>` : ""}</div>
+      <div class="body"><h3>${esc(b.title || b.slug)}</h3>
+        <div class="meta"><span>${b.scenes}장면 · ${b.seconds}초</span>${b.shotlist ? `<span>· 📸 샷리스트</span>` : ""}<span>· ${esc((b.updated || "").slice(5, 16).replace("T", " "))}</span></div>
+        <div class="bsteps">${B_FLOW.map(([k, l]) => `<span class="${have[k] ? "on" : next && next[0] === k ? "now" : ""}">${have[k] ? "✓ " : ""}${l}</span>`).join("")}</div>
+        <div class="bnext">${nextTxt} →</div></div></a>`;
+  }).join("");
+  observe();
+}
+
 function jobHtml(j) {
   const st = j.status || "queued";
   const idx = STEPS.indexOf(st);
@@ -158,4 +187,4 @@ async function make(force = false) {
 $("#btnMake").addEventListener("click", (e) => { ripple(e); make(); });
 $("#btnRoll").addEventListener("click", (e) => { ripple(e); loadVariant(); });
 $("#topic").addEventListener("keydown", (e) => { if (e.key === "Enter") make(); });
-(async () => { await loadShorts(); loadHiggs(); loadVariant(); loadJobs().catch((e) => ($("#makeHint").textContent = `상태 확인 실패: ${e.message}`)); })();
+(async () => { loadBoards(); await loadShorts(); loadHiggs(); loadVariant(); loadJobs().catch((e) => ($("#makeHint").textContent = `상태 확인 실패: ${e.message}`)); })();

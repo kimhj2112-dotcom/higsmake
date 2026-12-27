@@ -205,3 +205,23 @@ footer { color: var(--sub); text-align: center; padding: 40px 0 60px; font-size:
 .scene .hp code { display: block; margin: 6px 0; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.35); white-space: pre-wrap; word-break: break-word; font-size: 12px; }
 .btn.mini { padding: 3px 10px; font-size: 12px; margin-left: 6px; }
 .btn.mini.up { cursor: pointer; }
+
+/* 메인 — 이어서 만들기 (장면 보드) */
+.bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.bcard { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; transition: transform .25s, border-color .25s; }
+.bcard:hover { transform: translateY(-4px); border-color: var(--accent); }
+.bcard:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.bthumb { position: relative; aspect-ratio: var(--ar, 16 / 9); background: var(--bg2); }
+.bthumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bthumb .tag { position: absolute; left: 10px; top: 10px; font-size: 12px; background: rgba(0,0,0,.72); padding: 2px 9px; border-radius: 8px; }
+.bcard .body { padding: 12px 14px 16px; }
+.bcard h3 { font-size: 16px; margin: 2px 0 6px; line-height: 1.4; }
+.bcard .meta { color: var(--sub); font-size: 13px; display: flex; gap: 4px; flex-wrap: wrap; }
+.bsteps { display: flex; gap: 5px; flex-wrap: wrap; margin: 10px 0 8px; }
+.bsteps span { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--sub); }
+.bsteps span.on { color: var(--ink); border-color: var(--accent); }
+.bsteps span.now { color: #111; background: var(--yellow); border-color: var(--yellow); font-weight: 700; }
+.bnext { font-weight: 700; font-size: 14px; color: var(--yellow); }
+.resume { display: inline-block; margin: 0 0 12px; padding: 7px 14px; border-radius: 999px; background: var(--yellow); color: #111; text-decoration: none; font-size: 14px; }
+.resume:hover { filter: brightness(1.08); }
+.resume[hidden] { display: none; }

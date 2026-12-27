@@ -266,7 +266,11 @@ async function init() {
   await initShots();
   await loadList();
   // 보드를 열지 않았으면 ⓪ 샷리스트부터 (대본 전에 먼저)
-  if (qs.get("slug")) await openBoard(qs.get("slug")).catch(() => tab(0)); else tab(qs.get("tab") === "1" ? 1 : 0);
+  // 보드를 고르지 않고 들어오면 가장 최근 보드를 이어서 연다 (?new=1 이면 새로)
+  const latest = !qs.get("new") && ($("#pick").options[1] || {}).value;
+  if (qs.get("slug")) await openBoard(qs.get("slug")).catch(() => tab(0));
+  else if (latest) { await openBoard(latest, false).catch(() => {}); tab(qs.get("tab") || STEP_TAB[B?.stage] || 2); }
+  else tab(qs.get("tab") === "1" ? 1 : 0);
   loadJobs(); setInterval(loadJobs, 5000);
 }
 init();

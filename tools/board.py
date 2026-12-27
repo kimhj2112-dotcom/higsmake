@@ -203,9 +203,13 @@ def rebuild_index():
         b = read_json(f, {})
         if not b.get("slug"):
             continue
-        thumb = next((s.get(k, {}).get("file") for k in ("image", "sketch") for s in b.get("scenes", []) if s.get(k, {}).get("file")), None)
-        items.append({"slug": b["slug"], "title": b.get("title"), "stage": b.get("stage"), "scenes": len(b.get("scenes", [])),
-                      "seconds": b.get("seconds"), "updated": b.get("updated"), "thumb": thumb})
+        sc = b.get("scenes", [])
+        thumb = next((s.get(k, {}).get("file") for k in ("image", "sketch") for s in sc if s.get(k, {}).get("file")), None) \
+            or next((s["blockout"] for s in sc if s.get("blockout")), None)
+        items.append({"slug": b["slug"], "title": b.get("title"), "stage": b.get("stage"), "scenes": len(sc),
+                      "seconds": b.get("seconds"), "updated": b.get("updated"), "thumb": thumb, "aspect": b.get("aspect"),
+                      "shotlist": b.get("shotlist"), "animatic": (b.get("animatic") or {}).get("file"), "final": b.get("final"),
+                      "done": {k: sum(1 for s in sc if (s.get(k) or {}).get("file")) for k in ("sketch", "image", "video")}})
     write_json(BOARDS / "index.json", {"boards": items})
     return items
 
