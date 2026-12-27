@@ -1,6 +1,24 @@
 {
   "boards": [
     {
+      "slug": "2026-12-27-board-2",
+      "title": "설원 매 사냥 (드미트리 · 참매)",
+      "stage": "motion",
+      "scenes": 7,
+      "seconds": 30.0,
+      "updated": "2026-12-27T17:36:28",
+      "thumb": "boards/2026-12-27-board-2/blockout/scene1.png",
+      "aspect": "16:9",
+      "shotlist": "2026-12-27-shots-2",
+      "animatic": "boards/2026-12-27-board-2/animatic.mp4",
+      "final": null,
+      "done": {
+        "sketch": 0,
+        "image": 0,
+        "video": 0
+      }
+    },
+    {
       "slug": "2026-12-27-board",
       "title": "눈길 순록 추격 (덩어리 애니매틱)",
       "stage": "motion",
