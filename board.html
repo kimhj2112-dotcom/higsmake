@@ -17,7 +17,7 @@
     <div class="b-head">
       <div>
         <h1 class="b-title">장면 보드</h1>
-        <p class="hint">📸 샷리스트(인물 얼굴·정면·뒷면 · 배경 · 소품) → 장면 글 → 장면표(시간·화면·소리·카메라) → 화면 고치기 → 힉스필드 덩어리 밑그림 → Nano Banana 3 장면 이미지 → 영상(기본 Muse Video 2)</p>
+        <p class="hint">📸 샷리스트(인물 얼굴·정면·뒷면 · 배경 · 소품) → 장면 글 → 장면표(시간·화면·소리·카메라) → 화면 고치기 → <b>덩어리 모션(무료 · 여기까지 직접)</b> → 🎬 아이콘 한 번으로 힉스필드 밑그림 · Nano Banana 3 장면 이미지 · 영상(기본 Muse Video 2) · 이어 붙이기</p>
       </div>
       <label class="b-pick"><small>만든 보드</small><select id="pick" aria-label="만든 보드 열기"><option value="">+ 새 보드</option></select></label>
     </div>
@@ -26,7 +26,7 @@
       <button role="tab" data-tab="0">⓪ 📸 샷리스트 <small>대본 전</small></button>
       <button role="tab" data-tab="1">① 장면 입력 · 장면표</button>
       <button role="tab" data-tab="2">② 화면 고치기</button>
-      <button role="tab" data-tab="3">③ 덩어리 밑그림</button>
+      <button role="tab" data-tab="3">③ 덩어리 모션 <small>무료</small></button>
       <button role="tab" data-tab="4">④ 장면 이미지</button>
       <button role="tab" data-tab="5">⑤ 영상</button>
     </nav>
@@ -85,13 +85,30 @@
       </div>
     </section>
 
-    <!-- ③ 밑그림 -->
+    <!-- ③ 덩어리 모션 → 최종 영상 아이콘 -->
     <section class="tab" data-panel="3">
-      <p class="hint">힉스필드의 <b>밑그림(그리기) 도구</b>로 장면마다 카메라 구도만 잡은 회색 <b>덩어리</b> 그림을 만들어요. 먼저 이 PC에서 무료 참고 그림을 만들어 힉스필드에 올립니다.</p>
-      <div class="actions"><button class="btn" id="btnBlock">🧱 무료 참고 그림 만들기 (이 PC)</button></div>
-      <div class="credit" data-step="sketch"></div>
+      <p class="hint">장면표대로 회색 <b>덩어리</b>(상자 모양 인물 · 차 · 나무)가 움직이는 <b>덩어리 모션</b>을 이 PC에서 무료로 만들어요. 구도 · 카메라 · 시간을 여기서 확인하고, 마음에 들면 아래 🎬 아이콘 하나로 최종 영상까지 갑니다.</p>
+      <div class="steps" id="steps3"></div>
+      <div class="actions">
+        <button class="btn primary" id="btnMotion">🎞 덩어리 모션 만들기 (이 PC · 무료)</button>
+        <button class="btn" id="btnMotionDraft" title="작은 화면으로 빠르게">⚡ 빠른 확인용</button>
+        <button class="btn" id="btnBlock" title="장면마다 덩어리 그림만 (모션 없이)">🧱 덩어리 그림만</button>
+      </div>
+      <div id="motion"></div>
       <div class="scenes" id="grid3"></div>
-      <div class="actions"><button class="btn primary" data-go="4">계속하기 → 장면 이미지</button></div>
+
+      <div class="final-go" id="finalGo">
+        <button class="icon-btn big" id="btnFinal" title="힉스필드 밑그림 → 장면 이미지 → 영상 → 이어 붙이기를 한 번에 (크레딧)"><span class="ic" aria-hidden="true">🎬</span><b>최종 영상 만들기</b><small>밑그림 → 장면 이미지 → 영상 → final.mp4 · 한 번에</small></button>
+        <div class="f-opts">
+          <label><small>영상 모델</small><select id="fModel" aria-label="최종 영상 모델"></select></label>
+          <label><small>크레딧 한도 (세 단계 합)</small><input type="number" id="fCap" min="1" max="2000" step="1" aria-label="최종 영상 크레딧 한도"></label>
+          <label class="ok"><input type="checkbox" id="fOk"> 힉스필드 크레딧 사용을 허락합니다 <small>(이 보드에서 기억 · 한도 안에서만 · 충전·구독은 안 함)</small></label>
+        </div>
+      </div>
+      <details class="manual"><summary>단계별로 직접 하기 (밑그림만 · 이미지만 · 영상만)</summary>
+        <div class="credit" data-step="sketch"></div>
+        <div class="actions"><button class="btn" data-go="4">④ 장면 이미지 탭</button><button class="btn" data-go="5">⑤ 영상 탭</button></div>
+      </details>
     </section>
 
     <!-- ④ 장면 이미지 -->

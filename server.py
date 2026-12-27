@@ -36,6 +36,8 @@ API
   POST /api/board/save       {"slug", "scenes": [{"n", "visual", ...}], "video_model", "stage"}
   POST /api/board/refine     {"slug"}                      Claude 가 장면표를 다듬음 (Paseo · 크레딧 안 씀)
   POST /api/board/blockout   {"slug"}                      이 PC 에서 덩어리 참고 그림 (무료)
+  POST /api/board/animatic   {"slug", "draft"}             이 PC 에서 덩어리 모션 animatic.mp4 (무료)
+  POST /api/board/final      {"slug", "model", "credit_cap", "confirm": true}  밑그림 → 장면 이미지 → 영상 → 이어 붙이기를 한 번에 (크레딧)
   POST /api/board/sketch     {"slug", "credit_cap", "confirm": true}   힉스필드 밑그림 도구로 장면별 덩어리 밑그림 (크레딧)
   POST /api/board/image      {"slug", "credit_cap", "confirm": true}   Nano Banana 3 로 실제 장면 이미지 (크레딧)
   POST /api/board/video      {"slug", "model", "credit_cap", "confirm": true}  고른 모델로 장면 영상 (크레딧)
@@ -59,7 +61,7 @@ import sys
 import threading
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -341,6 +343,7 @@ BOARD_STEPS = {  # 단계: (지시서, 작업 종류, 제목)
     "sketch": ("board_sketch.md", "board-sketch", "밑그림"),
     "image": ("board_image.md", "board-image", "장면 이미지"),
     "video": ("board_video.md", "board-video", "장면 영상"),
+    "final": ("board_final.md", "board-final", "최종 영상(한 번에)"),
 }
 MAX_BOARD_FILE = 500 * 1024 * 1024
 
@@ -370,10 +373,12 @@ def board_launch(step, b):
             return 400, {"error": "크레딧 한도는 1~2000 사이 숫자로 적어 주세요"}
         rep["CREDIT_CAP"] = f"{cap:g}"
         extra["credit_cap"] = cap
+        if step == "final" and not any(s.get("blockout") for s in bd["scenes"]):
+            return 400, {"error": "먼저 ③ 탭에서 무료 덩어리 모션(또는 참고 그림)을 만들어 주세요"}
         need = {"image": "sketch", "video": "image"}.get(step)
         if need and not any((s.get(need) or {}).get("file") or (need == "sketch" and s.get("blockout")) for s in bd["scenes"]):
             return 400, {"error": f"먼저 앞 단계({ {'sketch': '밑그림', 'image': '장면 이미지'}[need] })를 만들어 주세요"}
-    if step == "video":
+    if step in ("video", "final"):
         mid = b.get("model") or bd.get("video_model") or boardtool.DEFAULT_VIDEO_MODEL
         m = next((x for x in boardtool.VIDEO_MODELS if x["id"] == mid), None)
         if not m:
@@ -383,7 +388,7 @@ def board_launch(step, b):
                    SOUND="이 모델은 소리까지 만든다 — 프롬프트에 장면의 「소리」 칸을 넣는다" if m["sound"]
                    else "이 모델은 소리를 만들지 않는다 — 소리 칸은 나중에 편집에서 넣으므로 프롬프트에서 뺀다")
         extra["model"] = mid
-    stage_now = {"sketch": "sketch", "image": "image", "video": "video"}.get(step)
+    stage_now = {"sketch": "sketch", "image": "image", "video": "video", "final": "sketch"}.get(step)
     if stage_now:
         boardtool.update(slug, {"stage": stage_now})
     return launch(kind, prompt_file, rep, f"higsmake 보드 {label} · {bd.get('title', slug)[:30]}", extra, force=bool(b.get("force")))
@@ -672,6 +677,14 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(200, boardtool.update(slug, b))
             if path == "/api/board/blockout":
                 return self.send_json(201, board_bg(slug, "board-blockout", boardtool.blockout, "덩어리 참고 그림 완료"))
+            if path == "/api/board/animatic":
+                busy = [j for j in read_json(JOBS_FILE, []) if j.get("kind") == "board-animatic" and j.get("slug") == slug
+                        and j.get("status") == "rendering" and j.get("created", "") > (datetime.now() - timedelta(minutes=40)).isoformat()]
+                if busy:
+                    return self.send_json(409, {"error": "덩어리 모션을 이미 만드는 중이에요", "job": busy[-1]})
+                draft = bool(b.get("draft"))
+                return self.send_json(201, board_bg(slug, "board-animatic", lambda s: boardtool.animatic(s, draft),
+                                                    "덩어리 모션 완료 → animatic.mp4 · 다음은 🎬 최종 영상 만들기"))
             if path == "/api/board/join":
                 return self.send_json(201, board_bg(slug, "board-join", boardtool.join, "장면 영상 이어 붙이기 완료 → final.mp4"))
             step = path.rsplit("/", 1)[-1]

@@ -6,7 +6,7 @@
   "style": "눈 내리는 러시아 타이가, 흐린 회청색 한낮, 시네마틱 실사",
   "seconds": 30.0,
   "source_text": "눈 내리는 숲길을 위에서 — 멀리 순록이 달리고 SUV가 뒤쫓는다\nSUV 뒤에서 낮게 따라가며 — 바퀴가 눈을 튀기고 앞에 순록\n차 안 사냥꾼 — 앞유리 너머로 순록을 노려본다\n사냥꾼 시점 — 순록이 갑자기 오른쪽으로 방향을 튼다\n옆에서 와이드 — 핸들을 꺾자 SUV 뒤가 미끄러지며 눈보라\n사냥꾼 얼굴 클로즈업 — 급박한 표정으로 핸들을 반대로 감는다\nSUV가 자세를 잡고 설원으로 순록을 다시 따라붙는다\n",
-  "stage": "sketch",
+  "stage": "motion",
   "image_model": "Nano Banana 3",
   "video_model": "muse_video_2",
   "scenes": [
@@ -88,6 +88,12 @@
       "blockout": "boards/2026-12-27-board/blockout/scene7.png"
     }
   ],
-  "updated": "2026-12-27T10:13:10",
-  "shotlist": "2026-12-27-shots"
+  "updated": "2026-12-27T10:43:03",
+  "shotlist": "2026-12-27-shots",
+  "animatic": {
+    "file": "boards/2026-12-27-board/animatic.mp4",
+    "via": "animatic.py",
+    "at": "2026-12-27T10:42:00",
+    "draft": false
+  }
 }

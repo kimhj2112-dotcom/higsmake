@@ -2,7 +2,7 @@
 let B = null;          // 지금 보드 (board.json)
 let OPT = null;        // /api/board/options
 let dirty = false;     // ② 에서 고친 뒤 저장 안 함
-const STEP_TAB = { table: 1, edit: 2, sketch: 3, image: 4, video: 5, done: 5 };
+const STEP_TAB = { table: 1, edit: 2, motion: 3, sketch: 3, image: 4, video: 5, done: 5 };
 const STEP_INFO = {
   sketch: { tab: 3, stage: "sketch", label: "덩어리 밑그림", btn: "▶ 힉스필드 밑그림 도구로 만들기", per: 2 },
   image: { tab: 4, stage: "image", label: "장면 이미지", btn: "▶ Nano Banana 3 로 만들기", per: 2 },
@@ -44,7 +44,7 @@ function render() {
   $("#act1").hidden = false;
   ["#text", "#title", "#style"].forEach((id) => { const k = id.slice(1); $(id).value = k === "text" ? (B.source_text || "") : (B[k] || ""); });
   $("#aspect").value = B.aspect;
-  renderEdit(); renderGrid("sketch"); renderGrid("image"); renderGrid("video"); renderCredit(); renderFinal();
+  renderEdit(); renderGrid("sketch"); renderGrid("image"); renderGrid("video"); renderCredit(); renderFinal(); renderMotion();
   $("#vModel").value = B.video_model || OPT.default_video_model; vNote();
   renderShotLink();
 }
@@ -124,6 +124,55 @@ async function runStep(step, el, e) {
   }
 }
 
+// ③ 덩어리 모션 + 🎬 최종 영상 아이콘
+const FLOW = [["table", "장면표"], ["edit", "화면 고치기"], ["motion", "덩어리 모션"], ["sketch", "밑그림"], ["image", "장면 이미지"], ["video", "영상"], ["done", "final.mp4"]];
+function renderSteps() {
+  const have = { table: true, edit: true, motion: !!(B.animatic && B.animatic.file),
+    sketch: B.scenes.some((s) => s.sketch && s.sketch.file), image: B.scenes.some((s) => s.image && s.image.file),
+    video: B.scenes.some((s) => s.video && s.video.file), done: !!B.final };
+  const now = FLOW.find(([k]) => !have[k])?.[0];
+  $("#steps3").innerHTML = FLOW.map(([k, l], i) => `<span class="${have[k] ? "done" : k === now ? "now" : ""}">${have[k] ? "✓" : i + 1} ${l}</span>`).join("")
+    + (now && now !== "motion" ? `<span class="now">다음 → ${now === "sketch" ? "🎬 아이콘" : FLOW.find(([k]) => k === now)[1]}</span>` : "");
+}
+
+const okKey = () => `higsmake.finalOk.${B.slug}`;
+function renderMotion() {
+  renderSteps();
+  const a = B.animatic;
+  $("#motion").innerHTML = a && a.file ? `<video src="${fileUrl(a.file, a.at)}" controls playsinline preload="metadata"></video>
+    <p class="hint">덩어리 모션 ${a.draft ? "(빠른 확인용) " : ""}· ${esc((a.at || "").slice(5, 16).replace("T", " "))} · ${a.via === "animatic.py" ? "장면 맞춤 3D 덩어리" : "덩어리 그림 이어 붙이기"} · <a href="${a.file}" download>⬇ 받기</a></p>`
+    : `<p class="hint">아직 덩어리 모션이 없어요 — 🎞 버튼을 눌러 주세요.</p>`;
+  $("#fModel").innerHTML = OPT.video_models.map((m) => `<option value="${m.id}">${esc(m.label)}${m.id === OPT.default_video_model ? " — 기본" : ""}</option>`).join("");
+  $("#fModel").value = B.video_model || OPT.default_video_model;
+  const n = B.scenes.length;
+  $("#fCap").value = localStorage.getItem(okKey() + ".cap") || (STEP_INFO.sketch.per + STEP_INFO.image.per + STEP_INFO.video.per) * n;
+  $("#fOk").checked = localStorage.getItem(okKey()) === "1";
+  const ready = B.scenes.some((s) => s.blockout);
+  $("#btnFinal").disabled = !ready;
+  $("#btnFinal").title = ready ? "힉스필드 밑그림 → 장면 이미지 → 영상 → 이어 붙이기를 한 번에 (크레딧)" : "먼저 덩어리 모션을 만들어 주세요";
+}
+
+async function runMotion(draft, e) {
+  ripple(e);
+  if (dirty) await save();
+  try { await post("/api/board/animatic", { slug: B.slug, draft }); toast(draft ? "빠른 덩어리 모션을 만드는 중" : "덩어리 모션을 만드는 중 — 몇 분 걸려요 (아래 진행 상황)"); loadJobs(); }
+  catch (err) { toast(err.message); }
+}
+
+async function runFinal(e) {
+  ripple(e);
+  if (dirty) await save();
+  const cap = +$("#fCap").value, ok = $("#fOk").checked;
+  if (!ok) return toast("처음 한 번은 「크레딧 사용을 허락합니다」에 체크해 주세요 — 이 보드에서 기억해요");
+  localStorage.setItem(okKey(), "1"); localStorage.setItem(okKey() + ".cap", String(cap));
+  const body = { slug: B.slug, credit_cap: cap, confirm: true, model: $("#fModel").value };
+  try { await post("/api/board/final", body); toast("🎬 최종 영상 작업을 시작했어요 — 아래 진행 상황 · 끝나면 ⑤ 탭에 final.mp4"); loadJobs(); }
+  catch (err) {
+    if (err.status === 409 && window.confirm(`${err.message}\n그래도 새로 시작할까요?`)) { await post("/api/board/final", { ...body, force: true }); loadJobs(); }
+    else toast(err.message);
+  }
+}
+
 function vNote() {
   const m = OPT.video_models.find((x) => x.id === $("#vModel").value);
   $("#vNote").textContent = m ? `${m.label} — ${m.note} · 클립 ${m.min}~${m.max}초${m.sound ? " · 소리 포함" : " · 소리 없음(소리 칸은 편집에서)"}` : "";
@@ -187,7 +236,7 @@ async function init() {
     tab(b.dataset.tab);
   }));
   document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = async () => { if (dirty) await save(); tab(b.dataset.go); }));
-  $("#btnGo3").onclick = async () => { await save({ stage: B.stage === "edit" || B.stage === "table" ? "sketch" : B.stage }); tab(3); };
+  $("#btnGo3").onclick = async () => { await save({ stage: B.stage === "edit" || B.stage === "table" ? "motion" : B.stage }); tab(3); };
   $("#btnSave").onclick = () => save().catch((e) => toast(e.message));
   $("#btnNew").onclick = async (e) => {
     ripple(e);
@@ -203,6 +252,10 @@ async function init() {
     try { await post("/api/board/refine", { slug: B.slug }); toast("Claude가 장면표를 다듬는 중 — 끝나면 표가 바뀌어요"); loadJobs(); }
     catch (err) { toast(err.message); }
   };
+  $("#btnMotion").onclick = (e) => runMotion(false, e);
+  $("#btnMotionDraft").onclick = (e) => runMotion(true, e);
+  $("#btnFinal").onclick = (e) => runFinal(e);
+  $("#fOk").onchange = () => { if (!$("#fOk").checked) localStorage.removeItem(okKey()); };
   $("#btnBlock").onclick = async () => { await post("/api/board/blockout", { slug: B.slug }); toast("참고 그림을 만드는 중"); setTimeout(() => openBoard(B.slug, false), 2500); };
   $("#btnJoin").onclick = async () => {
     try { await post("/api/board/join", { slug: B.slug }); toast("이어 붙이는 중"); loadJobs(); setTimeout(() => openBoard(B.slug, false), 6000); }

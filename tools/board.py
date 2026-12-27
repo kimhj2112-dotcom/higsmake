@@ -6,9 +6,11 @@
   python tools/board.py place <slug> --stage sketch|image|video --scene 2 --file 내려받은파일 [--via higgsfield:job]
   python tools/board.py latest <slug> --stage image --scene 2         내려받기 폴더의 가장 최근 파일을 그 장면에 넣기
   python tools/board.py blockout <slug> [--scenes 1,3]                 이 PC에서 덩어리 밑그림 PNG (무료 · 힉스필드 참고 그림용)
+  python tools/board.py animatic <slug> [--draft]                      덩어리 모션(애니매틱) animatic.mp4 (무료 · 이 PC)
   python tools/board.py join <slug>                                    장면 영상을 이어 붙여 final.mp4
 
-단계 (board.json 의 stage): table → edit → sketch → image → video → done
+단계 (board.json 의 stage): table → edit → motion(덩어리 모션까지 끝) → sketch → image → video → done
+덩어리 모션: 보드 폴더에 animatic.py 가 있으면 그것(3D 덩어리 장면)을, 없으면 덩어리 그림을 장면 시간대로 이어 만든다.
 """
 import argparse
 import math
@@ -25,7 +27,7 @@ from common import ROOT, read_json, write_json  # noqa: E402
 
 BOARDS = ROOT / "boards"
 SLUG_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$")
-STAGES = ["table", "edit", "sketch", "image", "video", "done"]
+STAGES = ["table", "edit", "motion", "sketch", "image", "video", "done"]
 ASPECTS = {"9:16": (1080, 1920), "16:9": (1920, 1080), "1:1": (1080, 1080)}
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
 VIDEO_EXT = {".mp4", ".mov", ".webm"}
@@ -353,6 +355,55 @@ def blockout(slug, scenes=None):
     return made
 
 
+# ── 덩어리 모션 (애니매틱) — 크레딧 안 씀 ─────────────────────
+def animatic(slug, draft=False, log=print):
+    """boards/<slug>/animatic.mp4. 보드 폴더의 animatic.py(장면 맞춤 3D 덩어리)가 있으면 그것으로,
+    없으면 덩어리 그림(blockout)을 장면 시간만큼 천천히 밀어 들어가며 이어 붙인다."""
+    folder = path_of(slug)
+    b = load(slug)
+    script = folder / "animatic.py"
+    dst = folder / ("animatic_draft.mp4" if draft else "animatic.mp4")
+    if script.is_file():
+        for args in (["--stills"], ["--draft"] if draft else []):
+            log("덩어리 장면 그림" if args == ["--stills"] else "덩어리 모션 렌더 (몇 분 걸려요)")
+            r = subprocess.run([sys.executable, str(script), *args], cwd=str(ROOT), capture_output=True,
+                               encoding="utf-8", errors="replace")
+            if r.returncode != 0:
+                raise ValueError("animatic.py 실패: " + (r.stderr or r.stdout)[-400:])
+        b = load(slug)  # --stills 가 blockout 칸을 채웠다
+    else:
+        if not all(s.get("blockout") and (ROOT / s["blockout"]).is_file() for s in b["scenes"]):
+            log("덩어리 그림 만들기")
+            blockout(slug)
+            b = load(slug)
+        W, H = ASPECTS.get(b.get("aspect"), (1080, 1920))
+        W, H = (W // 3, H // 3) if draft else (W * 2 // 3, H * 2 // 3)
+        W, H = W - W % 2, H - H % 2
+        ins, flt, cat = [], [], ""
+        for i, s in enumerate(b["scenes"]):
+            fr = max(1, round(s["dur"] * 24))
+            ins += ["-loop", "1", "-t", f"{s['dur']:.2f}", "-i", str(ROOT / s["blockout"])]
+            flt.append(f"[{i}:v]scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,crop={W * 2}:{H * 2},"
+                       f"zoompan=z='1+0.12*on/{fr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={fr}:s={W}x{H}:fps=24,"
+                       f"setsar=1,trim=end_frame={fr}[v{i}]")
+            cat += f"[v{i}]"
+        flt.append(cat + f"concat=n={len(b['scenes'])}:v=1:a=0[v]")
+        log("덩어리 그림 이어 붙이기")
+        r = subprocess.run([ffmpeg(), "-y", *ins, "-filter_complex", ";".join(flt), "-map", "[v]",
+                            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "23", str(dst)],
+                           capture_output=True, encoding="utf-8", errors="replace")
+        if r.returncode != 0:
+            raise ValueError("ffmpeg 실패: " + r.stderr[-400:])
+    if not dst.is_file():
+        raise ValueError("animatic.mp4 가 만들어지지 않았어요")
+    b["animatic"] = {"file": f"boards/{slug}/{dst.name}", "via": "animatic.py" if script.is_file() else "blockout",
+                     "at": datetime.now().isoformat(timespec="seconds"), "draft": bool(draft)}
+    if b.get("stage") in ("table", "edit"):
+        b["stage"] = "motion"
+    save(b)
+    return dst
+
+
 # ── 이어 붙이기 ─────────────────────────────────────────
 def ffmpeg():
     exe = shutil.which("ffmpeg")
@@ -427,6 +478,7 @@ if __name__ == "__main__":
     p.add_argument("--scene", type=int, required=True); p.add_argument("--minutes", type=int, default=30)
     p = sub.add_parser("blockout"); p.add_argument("slug"); p.add_argument("--scenes")
     p = sub.add_parser("join"); p.add_argument("slug")
+    p = sub.add_parser("animatic"); p.add_argument("slug"); p.add_argument("--draft", action="store_true")
     p = sub.add_parser("stage"); p.add_argument("slug"); p.add_argument("stage", choices=STAGES)
     a = ap.parse_args()
     try:
@@ -448,6 +500,8 @@ if __name__ == "__main__":
                 print(f)
         elif a.cmd == "join":
             print(join(a.slug))
+        elif a.cmd == "animatic":
+            print(animatic(a.slug, a.draft))
         elif a.cmd == "stage":
             update(a.slug, {"stage": a.stage}); print(a.stage)
     except ValueError as e:

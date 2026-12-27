@@ -92,3 +92,23 @@
 .ss-act .btn.mini { margin: 0; }
 .ss-plus { border: 1px dashed var(--line); background: none; color: var(--sub); border-radius: 12px; min-height: 120px; font: inherit; cursor: pointer; }
 .ss-plus:hover { color: var(--ink); border-color: var(--accent); }
+
+/* ③ 덩어리 모션 · 🎬 최종 영상 아이콘 */
+.steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 4px; }
+.steps span { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--sub); background: var(--bg2); }
+.steps span.done { color: var(--ink); border-color: var(--accent); }
+.steps span.now { color: #111; background: var(--yellow); border-color: var(--yellow); font-weight: 700; }
+#motion video { width: 100%; max-height: 62vh; background: #000; border-radius: 14px; display: block; margin: 6px 0 4px; }
+.final-go { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 22px 0 10px; padding: 18px; border-radius: 16px;
+  background: var(--card); border: 1px solid var(--accent); }
+.icon-btn.big { padding: 16px 22px; }
+.icon-btn.big .ic { font-size: 44px; }
+.icon-btn.big b { font-size: 19px; }
+.icon-btn.big[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
+.f-opts { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; flex: 1 1 320px; }
+.f-opts label { display: grid; gap: 4px; font-size: 14px; }
+.f-opts small { color: var(--sub); font-size: 12px; }
+.f-opts input[type=number] { width: 110px; }
+.f-opts .ok { display: flex; gap: 8px; align-items: center; }
+.manual { margin-top: 12px; }
+.manual summary { cursor: pointer; color: var(--sub); }

@@ -48,7 +48,8 @@ HyperFrames 텔레메트리는 꺼 두었다 (`hyperframes telemetry disable`). 
 
 1. **장면 입력 · 장면표** — 한 줄에 한 장면(번호 있어도 됨) · 전체 길이 · 비율 · 공통 분위기 → 장면 수에 맞춰 **시간 · 화면 · 소리 · 카메라 구도** 표. 키워드 규칙으로 바로 만들고, **✨ Claude로 다듬기**(Paseo · 크레딧 안 씀)로 연출가 눈높이로 고친다.
 2. **화면 고치기** — 표의 칸을 바로 고치고 저장. 화면 칸이 다음 단계의 그림 설명이 된다.
-3. **덩어리 밑그림** — 이 PC 에서 구도별 회색 덩어리 참고 그림(무료) → 에이전트가 힉스필드 밑그림(그리기) 도구로 장면마다 블록아웃 그림.
+3. **덩어리 모션 (무료 · 여기까지 직접)** — 🎞 덩어리 모션 만들기: 이 PC 에서 회색 덩어리가 장면표 시간대로 움직이는 `animatic.mp4`. 보드 폴더에 `animatic.py`(장면 맞춤 3D 덩어리)가 있으면 그것으로, 없으면 덩어리 그림을 장면 시간만큼 이어 만든다 (⚡ 빠른 확인용 = 작은 화면). 확인한 뒤 **🎬 최종 영상 만들기** 아이콘 하나로 아래 3-b~5 와 이어 붙이기까지 에이전트가 한 번에 한다(`prompts/board_final.md` · 크레딧 한도는 세 단계 합 · 「크레딧 사용 허락」은 처음 한 번 체크하면 그 보드에서 기억).
+   3-b. **덩어리 밑그림** — 에이전트가 힉스필드 밑그림(그리기) 도구로 장면마다 블록아웃 그림 (「단계별로 직접 하기」에서 따로도).
 4. **장면 이미지** — 힉스필드 **Nano Banana 3**(없으면 가장 새 Nano Banana)로 밑그림 구도를 지킨 실사 장면 이미지.
 5. **영상** — 모델을 골라(기본 **Muse Video 2** · Kling · Seedance · Veo · Wan · Hailuo · MAGI-2) 장면 이미지를 영상으로 → **이어 붙이기**로 `final.mp4`.
 
@@ -58,6 +59,7 @@ HyperFrames 텔레메트리는 꺼 두었다 (`hyperframes telemetry disable`). 
 python tools/board.py new --file scenes.txt --seconds 30     # 장면표
 python tools/board.py show <slug>                            # 표 보기
 python tools/board.py blockout <slug>                        # 무료 덩어리 참고 그림
+python tools/board.py animatic <slug> [--draft]              # 무료 덩어리 모션 animatic.mp4
 python tools/board.py latest <slug> --stage image --scene 2  # 내려받기 폴더 최신 파일 → 장면
 python tools/board.py join <slug>                            # 장면 영상 이어 붙이기
 ```
