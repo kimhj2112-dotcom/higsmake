@@ -1,0 +1,30 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Pretendard ExtraBold,80,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,4,1,2,64,64,460,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.25,0:00:02.00,Default,,0,0,0,,역대 최고로 팔렸는데
+Dialogue: 0,0:00:02.00,0:00:03.92,Default,,0,0,0,,점수는 역대 최저예요
+Dialogue: 0,0:00:04.07,0:00:05.62,Default,,0,0,0,,어벤져스 둠스데이
+Dialogue: 0,0:00:05.62,0:00:09.75,Default,,0,0,0,,북미 첫 주말 3억\N6천 5백만 달러
+Dialogue: 0,0:00:09.75,0:00:11.07,Default,,0,0,0,,역대 1위예요
+Dialogue: 0,0:00:11.21,0:00:15.08,Default,,0,0,0,,그런데 평론가\N점수는 41퍼센트
+Dialogue: 0,0:00:15.08,0:00:16.98,Default,,0,0,0,,마블 영화 중 꼴찌예요
+Dialogue: 0,0:00:17.12,0:00:18.18,Default,,0,0,0,,첫째 이유
+Dialogue: 0,0:00:18.18,0:00:21.05,Default,,0,0,0,,진짜 위기가 없어요
+Dialogue: 0,0:00:21.05,0:00:23.25,Default,,0,0,0,,누가 다칠지\N걱정이 안 돼요
+Dialogue: 0,0:00:23.39,0:00:24.24,Default,,0,0,0,,둘째
+Dialogue: 0,0:00:24.24,0:00:26.20,Default,,0,0,0,,인물의 사연이 비어 있고
+Dialogue: 0,0:00:26.20,0:00:28.35,Default,,0,0,0,,그 자리를 추억\N장면이 채워요
+Dialogue: 0,0:00:28.49,0:00:29.35,Default,,0,0,0,,셋째
+Dialogue: 0,0:00:29.35,0:00:31.49,Default,,0,0,0,,쿠키 영상으로\N돈을 더 번다는
+Dialogue: 0,0:00:31.49,0:00:32.92,Default,,0,0,0,,논란까지 나왔어요
+Dialogue: 0,0:00:33.06,0:00:36.90,Default,,0,0,0,,많이 본 영화가 꼭\N재미있는 건 아니에요
+Dialogue: 0,0:00:36.90,0:00:38.58,Default,,0,0,0,,여러분은 어땠나요?

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Black Han Sans"; src: url("assets/fonts/BlackHanSans.ttf"); font-weight: 400; }
+      @font-face { font-family: "Pretendard"; src: url("assets/fonts/Pretendard-ExtraBold.otf"); font-weight: 800; }
+      :root {
+        --bg: #0E0F12; --ink: #FFFFFF; --y: #FFD400; --r: #FF3B30; --b: #3A7BFF; --mute: #5A5E68; --card: #1A1C22;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 1080px; height: 1920px; background: var(--bg); overflow: hidden;
+        font-family: "Pretendard", sans-serif; font-weight: 800; color: var(--ink); }
+      .disp { font-family: "Black Han Sans", sans-serif; font-weight: 400; }
+      #bgfx { position: absolute; inset: 0; }
+      .scene { position: absolute; inset: 0; }
+      .inner { position: absolute; inset: 0; opacity: 0; }
+      /* top news bar */
+      .bar { position: absolute; left: 120px; top: 300px; width: 768px; height: 96px; display: flex; align-items: center; gap: 22px; }
+      .num { width: 96px; height: 96px; background: var(--y); color: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 56px; border-radius: 10px; }
+      .btitle { font-size: 54px; letter-spacing: -0.02em; white-space: nowrap; }
+      .bline { position: absolute; left: 120px; top: 416px; width: 768px; height: 6px; background: var(--ink); transform-origin: left center; }
+      /* bottom pill */
+      .pill { position: absolute; left: 540px; top: 1110px; height: 100px; padding: 0 44px; border-radius: 50px; background: var(--card);
+        border: 3px solid #2C2F38; display: flex; align-items: center; justify-content: center; font-size: 50px; white-space: nowrap; letter-spacing: -0.02em; }
+      .hy { color: var(--y); } .hr { color: var(--r); }
+      .lbl { position: absolute; font-size: 40px; color: #C9CCD3; white-space: nowrap; }
+      .center { text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="39.28" data-width="1080" data-height="1920">
+
+      <!-- 배경: 고정 시드 점 격자 + 느린 스캔 라인 -->
+      <div id="bgfx" class="clip" data-start="0" data-duration="39.28" data-track-index="0">
+        <svg id="bggrid" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+        <div id="scan" style="position:absolute;left:0;top:0;width:1080px;height:220px;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.035) 50%,rgba(255,255,255,0) 100%);"></div>
+      </div>
+
+      <!-- 1. 후크 -->
+      <div id="s1" class="scene clip" data-start="0" data-duration="4.415" data-track-index="1">
+        <div id="s1i" class="inner">
+          <div id="s1cam" style="position:absolute;inset:0;">
+            <div id="s1t1" class="disp center" style="position:absolute;left:120px;top:330px;width:768px;font-size:92px;line-height:1.1;">역대 <span class="hy">최고</span>로<br>팔렸는데</div>
+            <div style="position:absolute;left:0;top:560px;width:1080px;height:500px;">
+              <div style="position:absolute;left:300px;top:0;width:180px;height:500px;">
+                <div id="s1b1" style="position:absolute;left:0;bottom:0;width:180px;height:500px;background:var(--y);border-radius:12px 12px 0 0;transform-origin:bottom center;"></div>
+              </div>
+              <div style="position:absolute;left:600px;top:0;width:180px;height:500px;">
+                <div id="s1b2" style="position:absolute;left:0;bottom:0;width:180px;height:500px;background:var(--r);border-radius:12px 12px 0 0;transform-origin:bottom center;"></div>
+              </div>
+              <div style="position:absolute;left:180px;top:500px;width:720px;height:6px;background:#3A3D46;"></div>
+            </div>
+            <div id="s1l1" class="lbl center" style="left:270px;top:1076px;width:240px;color:var(--y);font-size:46px;">흥행</div>
+            <div id="s1l2" class="lbl center" style="left:570px;top:1076px;width:240px;color:var(--r);font-size:46px;">평가</div>
+            <div id="s1stamp" class="disp center" style="position:absolute;left:560px;top:820px;width:260px;padding:10px 0;border:8px solid var(--r);color:var(--r);font-size:64px;border-radius:14px;">역대 최저</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 첫 주말 흥행 -->
+      <div id="s2" class="scene clip" data-start="4.065" data-duration="7.496" data-track-index="2">
+        <div id="s2i" class="inner">
+          <div class="bar"><div class="num disp">1</div><div id="s2h" class="btitle disp">첫 주말 흥행</div></div>
+          <div id="s2line" class="bline"></div>
+          <div id="s2k" class="lbl center" style="left:120px;top:520px;width:840px;font-size:48px;">북미 개봉 첫 주말 수입</div>
+          <div class="center" style="position:absolute;left:60px;top:610px;width:960px;">
+            <span id="s2n" class="disp" style="font-size:150px;color:var(--y);letter-spacing:-0.02em;">0</span>
+            <div id="s2u" class="disp" style="font-size:80px;margin-top:6px;">달러</div>
+          </div>
+          <div id="s2badge" class="disp center" style="position:absolute;left:330px;top:925px;width:420px;height:110px;line-height:110px;background:var(--r);font-size:66px;border-radius:14px;">역대 1위</div>
+          <!-- 비교 막대 -->
+          <div id="s2cmp" style="position:absolute;left:120px;top:1058px;width:768px;height:40px;">
+            <div style="position:absolute;left:0;top:0;width:768px;height:14px;background:#2A2D35;border-radius:7px;"></div>
+            <div id="s2c1" style="position:absolute;left:0;top:0;width:768px;height:14px;background:var(--y);border-radius:7px;transform-origin:left center;"></div>
+            <div id="s2c2" style="position:absolute;left:0;top:24px;width:756px;height:14px;background:var(--mute);border-radius:7px;transform-origin:left center;"></div>
+          </div>
+          <div id="s2p" class="pill" style="transform:translateX(-50%);">북미 첫 주말 <span class="hy">&nbsp;역대 1위</span></div>
+        </div>
+      </div>
+
+      <!-- 3. 평론가 점수 -->
+      <div id="s3" class="scene clip" data-start="11.211" data-duration="6.255" data-track-index="1">
+        <div id="s3i" class="inner">
+          <div class="bar"><div class="num disp">2</div><div class="btitle disp">평론가 점수</div></div>
+          <div id="s3line" class="bline"></div>
+          <svg style="position:absolute;left:190px;top:470px;" width="420" height="420" viewBox="0 0 420 420">
+            <circle cx="210" cy="210" r="170" fill="none" stroke="#2A2D35" stroke-width="40"/>
+            <circle id="s3ring" cx="210" cy="210" r="170" fill="none" stroke="#FF3B30" stroke-width="40" stroke-linecap="round"
+              pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" transform="rotate(-90 210 210)"/>
+          </svg>
+          <div class="disp center" style="position:absolute;left:190px;top:600px;width:420px;font-size:140px;line-height:1;">
+            <span id="s3n">0</span><span style="font-size:70px;">%</span>
+          </div>
+          <div id="s3k" class="lbl center" style="left:190px;top:900px;width:420px;font-size:40px;">로튼토마토 평론가</div>
+          <!-- 마블 영화 줄 세우기 (점수 없이 위치만) -->
+          <div id="s3col" style="position:absolute;left:700px;top:470px;width:160px;height:520px;">
+            <div style="position:absolute;left:78px;top:0;width:4px;height:520px;background:#2A2D35;"></div>
+            <div class="s3d" style="position:absolute;left:62px;top:20px;width:36px;height:36px;border-radius:18px;background:var(--mute);"></div>
+            <div class="s3d" style="position:absolute;left:62px;top:100px;width:36px;height:36px;border-radius:18px;background:var(--mute);"></div>
+            <div class="s3d" style="position:absolute;left:62px;top:180px;width:36px;height:36px;border-radius:18px;background:var(--mute);"></div>
+            <div class="s3d" style="position:absolute;left:62px;top:260px;width:36px;height:36px;border-radius:18px;background:var(--mute);"></div>
+            <div class="s3d" style="position:absolute;left:62px;top:340px;width:36px;height:36px;border-radius:18px;background:var(--mute);"></div>
+            <div id="s3me" style="position:absolute;left:54px;top:0px;width:52px;height:52px;border-radius:26px;background:var(--r);"></div>
+          </div>
+          <div id="s3last" class="disp center" style="position:absolute;left:660px;top:1000px;width:240px;font-size:52px;color:var(--r);">꼴찌</div>
+          <div id="s3p" class="pill" style="transform:translateX(-50%);">마블 영화 중 <span class="hr">&nbsp;가장 낮은 점수</span></div>
+        </div>
+      </div>
+
+      <!-- 4. 이유 1 -->
+      <div id="s4" class="scene clip" data-start="17.116" data-duration="6.628" data-track-index="2">
+        <div id="s4i" class="inner">
+          <div class="bar"><div class="num disp">3</div><div class="btitle disp">이유 1 · 위기가 없다</div></div>
+          <div id="s4line" class="bline"></div>
+          <svg style="position:absolute;left:120px;top:500px;" width="768" height="300" viewBox="0 0 768 300">
+            <path id="s4ekg" d="M0 150 L150 150 L190 40 L230 260 L270 150 L380 150 L420 60 L460 240 L500 150 L768 150"
+              fill="none" stroke="#FFD400" stroke-width="10" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110"/>
+            <path id="s4flat" d="M0 150 L768 150" fill="none" stroke="#FF3B30" stroke-width="10" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110"/>
+          </svg>
+          <div id="s4k" class="lbl" style="left:120px;top:850px;font-size:44px;">긴장감</div>
+          <div style="position:absolute;left:120px;top:920px;width:768px;height:44px;background:#2A2D35;border-radius:22px;overflow:hidden;">
+            <div id="s4g" style="position:absolute;left:0;top:0;width:768px;height:44px;background:var(--y);transform-origin:left center;"></div>
+          </div>
+          <div id="s4x" class="disp center" style="position:absolute;left:120px;top:990px;width:768px;font-size:60px;"><span class="hr">걱정</span>이 안 된다</div>
+          <div id="s4p" class="pill" style="transform:translateX(-50%);">진짜 <span class="hr">&nbsp;위기</span>가 없다</div>
+        </div>
+      </div>
+
+      <!-- 5. 이유 2 -->
+      <div id="s5" class="scene clip" data-start="23.394" data-duration="5.447" data-track-index="1">
+        <div id="s5i" class="inner">
+          <div class="bar"><div class="num disp">4</div><div class="btitle disp">이유 2 · 사연이 없다</div></div>
+          <div id="s5line" class="bline"></div>
+          <div id="s5card" style="position:absolute;left:190px;top:500px;width:700px;height:520px;border:6px dashed #5A5E68;border-radius:28px;">
+            <div id="s5q" class="disp center" style="position:absolute;left:0;top:90px;width:688px;font-size:72px;color:#5A5E68;">사연 · 동기</div>
+            <div id="s5e" class="center" style="position:absolute;left:0;top:200px;width:688px;font-size:44px;color:#5A5E68;">( 비어 있음 )</div>
+          </div>
+          <div id="s5st1" class="disp center" style="position:absolute;left:210px;top:700px;width:330px;height:120px;line-height:120px;background:var(--y);color:var(--bg);font-size:58px;border-radius:16px;">추억 장면</div>
+          <div id="s5st2" class="disp center" style="position:absolute;left:520px;top:640px;width:340px;height:120px;line-height:120px;background:var(--b);font-size:58px;border-radius:16px;">반가운 얼굴</div>
+          <div id="s5st3" class="disp center" style="position:absolute;left:330px;top:850px;width:360px;height:120px;line-height:120px;background:var(--r);font-size:58px;border-radius:16px;">팬서비스</div>
+          <div id="s5p" class="pill" style="transform:translateX(-50%);">사연 대신 <span class="hy">&nbsp;추억 장면</span></div>
+        </div>
+      </div>
+
+      <!-- 6. 이유 3 -->
+      <div id="s6" class="scene clip" data-start="28.491" data-duration="4.92" data-track-index="2">
+        <div id="s6i" class="inner">
+          <div class="bar"><div class="num disp">5</div><div class="btitle disp">이유 3 · 쿠키 논란</div></div>
+          <div id="s6line" class="bline"></div>
+          <div style="position:absolute;left:190px;top:470px;width:700px;height:560px;overflow:hidden;border-radius:20px;background:#08090B;" data-layout-allow-overflow>
+            <div id="s6roll" style="position:absolute;left:0;top:0;width:700px;">
+              <div class="center" style="font-size:40px;color:#8A8E98;padding-top:60px;">엔딩 크레딧</div>
+              <div style="margin:36px auto 0;width:420px;height:14px;background:#2A2D35;border-radius:7px;"></div>
+              <div style="margin:30px auto 0;width:300px;height:14px;background:#2A2D35;border-radius:7px;"></div>
+              <div style="margin:30px auto 0;width:380px;height:14px;background:#2A2D35;border-radius:7px;"></div>
+              <div style="margin:30px auto 0;width:260px;height:14px;background:#2A2D35;border-radius:7px;"></div>
+              <div style="margin:30px auto 0;width:400px;height:14px;background:#2A2D35;border-radius:7px;"></div>
+              <div style="margin:30px auto 0;width:320px;height:14px;background:#2A2D35;border-radius:7px;"></div>
+              <div style="margin:30px auto 0;width:360px;height:14px;background:#2A2D35;border-radius:7px;"></div>
+              <div class="disp center" style="font-size:64px;color:#FFFFFF;margin-top:70px;">쿠키 영상</div>
+            </div>
+          </div>
+          <svg id="s6lock" style="position:absolute;left:440px;top:700px;" width="200" height="234" viewBox="0 0 240 280">
+            <path d="M60 120 V80 a60 60 0 0 1 120 0 V120" fill="none" stroke="#FFD400" stroke-width="22"/>
+            <rect x="20" y="120" width="200" height="150" rx="24" fill="#FFD400"/>
+            <circle cx="120" cy="185" r="18" fill="#0E0F12"/><rect x="112" y="190" width="16" height="44" rx="6" fill="#0E0F12"/>
+          </svg>
+          <div id="s6coin" class="disp center" style="position:absolute;left:630px;top:660px;width:150px;height:150px;line-height:150px;border-radius:75px;background:var(--y);color:var(--bg);font-size:84px;border:8px solid #C9A600;">$</div>
+          <div id="s6q" class="disp center" style="position:absolute;left:190px;top:960px;width:700px;font-size:56px;">쿠키도 <span class="hy">돈벌이</span>?</div>
+          <div id="s6p" class="pill" style="transform:translateX(-50%);">쿠키 영상 <span class="hr">&nbsp;유료화 논란</span></div>
+        </div>
+      </div>
+
+      <!-- 7. 마무리 -->
+      <div id="s7" class="scene clip" data-start="33.061" data-duration="6.219" data-track-index="1">
+        <div id="s7i" class="inner">
+          <div class="bar"><div class="num disp">6</div><div class="btitle disp">흥행 ≠ 재미</div></div>
+          <div id="s7line" class="bline"></div>
+          <div id="s7scale" style="position:absolute;left:120px;top:500px;width:768px;height:560px;">
+            <div style="position:absolute;left:374px;top:120px;width:20px;height:400px;background:#3A3D46;"></div>
+            <div style="position:absolute;left:284px;top:510px;width:200px;height:20px;background:#3A3D46;border-radius:10px;"></div>
+            <div id="s7beam" style="position:absolute;left:84px;top:110px;width:600px;height:20px;background:#FFFFFF;border-radius:10px;">
+              <div id="s7pl" class="disp center" style="position:absolute;left:-60px;top:30px;width:240px;height:110px;line-height:110px;background:var(--y);color:var(--bg);font-size:58px;border-radius:14px;">흥행</div>
+              <div id="s7pr" class="disp center" style="position:absolute;left:420px;top:30px;width:240px;height:110px;line-height:110px;background:var(--r);font-size:58px;border-radius:14px;">재미</div>
+            </div>
+          </div>
+          <div id="s7q" class="disp center" style="position:absolute;left:204px;top:880px;width:600px;padding:14px 0;background:var(--bg);border:4px solid var(--y);border-radius:20px;font-size:84px;color:var(--y);">여러분은?</div>
+          <div id="s7p" class="pill" style="transform:translateX(-50%);">많이 본 영화 <span class="hy">&nbsp;≠&nbsp;</span> 재미있는 영화</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // 고정 시드 배경 점
+      (function () {
+        let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+        const g = document.getElementById("bggrid"); let h = "";
+        for (let y = 60; y < 1920; y += 80) for (let x = 60; x < 1080; x += 80) {
+          const a = (0.05 + rnd() * 0.07).toFixed(3);
+          h += `<circle cx="${x}" cy="${y}" r="2.4" fill="#FFFFFF" fill-opacity="${a}"/>`;
+        }
+        g.innerHTML = h;
+      })();
+
+      const tl = gsap.timeline({ paused: true });
+      const X = 0.35; // 크로스페이드
+      const segs = [
+        ["s1", 0, 4.065], ["s2", 4.065, 7.146], ["s3", 11.211, 5.905], ["s4", 17.116, 6.278],
+        ["s5", 23.394, 5.097], ["s6", 28.491, 4.570], ["s7", 33.061, 6.219],
+      ];
+      // 장면 밝아짐/어두워짐: 처음 0.45 배경에서, 끝 0.4 배경으로, 사이 0.35 크로스페이드
+      segs.forEach(([id, at, dur], i) => {
+        const first = i === 0, last = i === segs.length - 1;
+        tl.fromTo("#" + id + "i", { opacity: 0 }, { opacity: 1, duration: first ? 0.45 : X, ease: "power1.out" }, at);
+        if (last) tl.to("#" + id + "i", { opacity: 0, duration: 0.4, ease: "power1.in" }, at + dur - 0.4);
+        else tl.to("#" + id + "i", { opacity: 0, duration: X, ease: "power1.in" }, at + dur);
+      });
+      tl.fromTo("#scan", { y: -220 }, { y: 1920, duration: 39.28, ease: "none" }, 0);
+
+      // 공통: 제목줄·알약 등장
+      const bar = (id, at) => tl.fromTo("#" + id + "line", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, at + 0.15);
+      const pill = (id, at) => tl.fromTo("#" + id + "p", { opacity: 0, y: 30, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "power4.out" }, at);
+
+      // 1. 후크 — 느린 줌 + 막대 대비
+      tl.fromTo("#s1cam", { scale: 1.06 }, { scale: 1.0, duration: 4.4, ease: "power1.out" }, 0);
+      tl.fromTo("#s1t1", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power4.out" }, 0.1);
+      tl.fromTo("#s1b1", { scaleY: 0 }, { scaleY: 1, duration: 0.9, ease: "expo.out" }, 0.35);
+      tl.fromTo("#s1l1", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.7);
+      tl.fromTo("#s1b2", { scaleY: 0 }, { scaleY: 0.85, duration: 0.5, ease: "power3.out" }, 1.3);
+      tl.fromTo("#s1l2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.5);
+      tl.to("#s1b2", { scaleY: 0.08, duration: 0.45, ease: "power3.in" }, 2.0);
+      tl.fromTo("#s1stamp", { opacity: 0, scale: 1.8, rotation: -14 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.3, ease: "power4.out" }, 2.45);
+
+      // 2. 흥행 카운터
+      bar("s2", 4.065);
+      tl.fromTo("#s2h", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out" }, 4.1);
+      tl.fromTo("#s2k", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 4.5);
+      const cnt = { v: 0 };
+      const fmt = (v) => { v = Math.round(v); const e = Math.floor(v / 10000), m = v % 10000;
+        return (e ? e + "억 " : "") + (m ? m.toLocaleString("ko-KR") + "만" : "") || "0"; };
+      tl.fromTo(cnt, { v: 0 }, { v: 36500, duration: 2.6, ease: "power2.out", onUpdate: () => { document.getElementById("s2n").textContent = fmt(Math.round(cnt.v / 100) * 100); } }, 4.8);
+      tl.fromTo("#s2u", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 5.0);
+      tl.fromTo("#s2badge", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)" }, 7.6);
+      tl.fromTo("#s2c1", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "expo.out" }, 8.4);
+      tl.fromTo("#s2c2", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "expo.out" }, 8.6);
+      pill("s2p".slice(0, 2), 9.2);
+
+      // 3. 점수 링
+      bar("s3", 11.211);
+      tl.fromTo("#s3ring", { strokeDashoffset: 100 }, { strokeDashoffset: 59, duration: 1.6, ease: "power2.out", autoRound: false }, 11.6);
+      const sc = { v: 0 };
+      tl.fromTo(sc, { v: 0 }, { v: 41, duration: 1.6, ease: "power2.out", onUpdate: () => { document.getElementById("s3n").textContent = Math.round(sc.v); } }, 11.6);
+      tl.fromTo("#s3k", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 12.0);
+      tl.fromTo("#s3col .s3d", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.3, stagger: 0.07, ease: "back.out(1.4)" }, 13.4);
+      tl.fromTo("#s3me", { y: 0, opacity: 0 }, { opacity: 1, duration: 0.2 }, 13.9);
+      tl.to("#s3me", { y: 440, duration: 0.7, ease: "bounce.out" }, 14.2);
+      tl.fromTo("#s3last", { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power4.out" }, 14.9);
+      pill("s3", 15.3);
+
+      // 4. 심장 박동 → 평평
+      bar("s4", 17.116);
+      tl.to("#s4ekg", { strokeDashoffset: 0, duration: 1.2, ease: "none" }, 17.5);
+      tl.fromTo("#s4k", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 17.8);
+      tl.fromTo("#s4g", { scaleX: 0 }, { scaleX: 0.85, duration: 0.6, ease: "expo.out" }, 18.0);
+      tl.to("#s4ekg", { opacity: 0, duration: 0.4 }, 19.6);
+      tl.to("#s4flat", { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut" }, 19.6);
+      tl.to("#s4g", { scaleX: 0.06, duration: 0.9, ease: "power3.inOut" }, 20.0);
+      tl.to("#s4g", { backgroundColor: "#FF3B30", duration: 0.5 }, 20.2);
+      tl.fromTo("#s4x", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 20.9);
+      pill("s4", 21.5);
+
+      // 5. 빈 카드 위로 스티커
+      bar("s5", 23.394);
+      tl.fromTo("#s5card", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.5, ease: "expo.out" }, 23.6);
+      tl.fromTo("#s5e", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 24.2);
+      tl.fromTo("#s5st1", { opacity: 0, scale: 1.7, rotation: -20 }, { opacity: 1, scale: 1, rotation: -7, duration: 0.3, ease: "back.out(1.5)" }, 25.3);
+      tl.fromTo("#s5st2", { opacity: 0, scale: 1.7, rotation: 20 }, { opacity: 1, scale: 1, rotation: 6, duration: 0.3, ease: "back.out(1.5)" }, 25.8);
+      tl.fromTo("#s5st3", { opacity: 0, scale: 1.7, rotation: -10 }, { opacity: 1, scale: 1, rotation: -3, duration: 0.3, ease: "back.out(1.5)" }, 26.3);
+      pill("s5", 26.8);
+
+      // 6. 크레딧 → 자물쇠 → 동전
+      bar("s6", 28.491);
+      tl.fromTo("#s6roll", { y: 560 }, { y: -380, duration: 2.0, ease: "none" }, 28.6);
+      tl.fromTo("#s6lock", { opacity: 0, y: -120, scale: 1.3 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "power4.out" }, 30.4);
+      tl.fromTo("#s6coin", { opacity: 0, scale: 0, rotation: -90 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.4, ease: "back.out(1.8)" }, 30.9);
+      tl.fromTo("#s6q", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 31.3);
+      pill("s6", 31.6);
+
+      // 7. 저울 기울기
+      bar("s7", 33.061);
+      tl.fromTo("#s7beam", { opacity: 0, rotation: 0 }, { opacity: 1, rotation: 0, duration: 0.4 }, 33.3);
+      tl.to("#s7beam", { rotation: -12, duration: 1.0, ease: "elastic.out(1, 0.6)" }, 34.0);
+      tl.to(["#s7pl", "#s7pr"], { rotation: 12, duration: 1.0, ease: "elastic.out(1, 0.6)" }, 34.0);
+      tl.fromTo("#s7p", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 35.4);
+      tl.to("#s7scale", { opacity: 0.3, duration: 0.3 }, 36.5);
+      tl.fromTo("#s7q", { opacity: 0, scale: 1.3, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.25, ease: "power4.out" }, 36.6);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

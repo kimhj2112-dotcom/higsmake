@@ -1,0 +1,213 @@
+{
+  "slug": "2026-12-27-avengers-doomsday-boring",
+  "title": "어벤져스 둠스데이, 왜 재미없을까",
+  "job_id": "20261227-202213-99f9",
+  "status": "assembled",
+  "created": "2026-12-27T20:26:04",
+  "format": "short",
+  "aspect": "9:16",
+  "target_seconds": 40,
+  "topic": "어벤져스 개봉영화가 재미없는 이유",
+  "script_input": "",
+  "credit_mode": "motion_only",
+  "clip_budget": 0,
+  "model": "magi_2:1080p",
+  "style": {
+    "id": "newsshorts",
+    "name": "뉴스 카드 쇼츠 (세로)",
+    "colors": {
+      "bg": "#0E0F12",
+      "line": "#FFFFFF",
+      "text": "#FFFFFF",
+      "accent": "#FFD400",
+      "accent2": "#FF3B30",
+      "accent3": "#3A7BFF"
+    },
+    "palette": [
+      "#0E0F12",
+      "#FFFFFF",
+      "#FFD400",
+      "#FF3B30",
+      "#3A7BFF"
+    ],
+    "fonts": "Black Han Sans, Noto Sans KR",
+    "look": "상단 고정 제목 바, 가운데 큰 숫자, 하단 자막"
+  },
+  "voice": {
+    "preset": "calm_m",
+    "engine": "edge",
+    "file": "voice.mp3",
+    "srt": "voice.srt"
+  },
+  "music": {
+    "mode": "synth",
+    "preset": "trap"
+  },
+  "presenter": null,
+  "template": null,
+  "refs": [],
+  "materials": [],
+  "capcut": true,
+  "scenes": [
+    {
+      "n": 1,
+      "kind": "motion",
+      "title": "역대 최고, 역대 최저",
+      "text": "역대 최고로 팔렸는데, 점수는 역대 최저예요.",
+      "visual": "검은 화면에 '최고' 노랑 숫자 막대가 치솟고, 옆에 '최저' 빨강 막대가 꺼지듯 떨어짐. 시네마틱 느린 줌",
+      "start": 0.0,
+      "end": 4.065
+    },
+    {
+      "n": 2,
+      "kind": "motion",
+      "title": "첫 주말 흥행",
+      "text": "어벤져스 둠스데이, 북미 첫 주말 3억 6천5백만 달러. 역대 1위예요.",
+      "visual": "가운데 큰 숫자 카운터 0→3억 6,500만 달러, 아래 '북미 첫 주말 역대 1위' 배지",
+      "start": 4.065,
+      "end": 11.211
+    },
+    {
+      "n": 3,
+      "kind": "motion",
+      "title": "평론가 점수",
+      "text": "그런데 평론가 점수는 41퍼센트. 마블 영화 중 꼴찌예요.",
+      "visual": "원형 게이지가 41%에서 멈춤(빨강), 다른 영화 점들 사이 맨 아래로 떨어지는 점",
+      "start": 11.211,
+      "end": 17.116
+    },
+    {
+      "n": 4,
+      "kind": "motion",
+      "title": "이유 1 · 위기가 없다",
+      "text": "첫째 이유, 진짜 위기가 없어요. 누가 다칠지 걱정이 안 돼요.",
+      "visual": "심장 박동선이 평평해짐, '긴장감' 게이지 바닥",
+      "start": 17.116,
+      "end": 23.394
+    },
+    {
+      "n": 5,
+      "kind": "motion",
+      "title": "이유 2 · 사연이 없다",
+      "text": "둘째, 인물의 사연이 비어 있고, 그 자리를 추억 장면이 채워요.",
+      "visual": "빈 카드 '사연·동기' 위로 '추억'·'반가움' 스티커가 덮임",
+      "start": 23.394,
+      "end": 28.491
+    },
+    {
+      "n": 6,
+      "kind": "motion",
+      "title": "이유 3 · 쿠키 논란",
+      "text": "셋째, 쿠키 영상으로 돈을 더 번다는 논란까지 나왔어요.",
+      "visual": "엔딩 크레딧이 올라가다 자물쇠가 걸림, 동전 아이콘",
+      "start": 28.491,
+      "end": 33.061
+    },
+    {
+      "n": 7,
+      "kind": "motion",
+      "title": "많이 본 영화 ≠ 재미",
+      "text": "많이 본 영화가 꼭 재미있는 건 아니에요. 여러분은 어땠나요?",
+      "visual": "저울 한쪽 '흥행', 다른쪽 '재미' — 기울어짐, 물음표로 끝",
+      "start": 33.061,
+      "end": 39.282
+    }
+  ],
+  "updated": "2026-12-27T20:44:36",
+  "sources": [
+    {
+      "claim": "북미 첫 주말 3억 6,500만 달러, 북미 역대 최고 오프닝 · 로튼토마토 41% MCU 최저 · 평론가 비판(위기·동기 없음, 팬서비스·추억 소환) · 쿠키 영상 유료화 논란",
+      "url": "https://www.euronews.com/2026/12/21/avengers-doomsday-breaks-box-office-records-despite-terrible-reviews"
+    },
+    {
+      "claim": "역대 최고 오프닝 · 나쁜 평가",
+      "url": "https://abcnews.com/Business/wireStory/doomsday-leads-box-office-bonanza-despite-bad-reviews-139076085"
+    },
+    {
+      "claim": "MCU 최저 로튼토마토",
+      "url": "https://www.cbc.ca/news/entertainment/avengers-doomsday-dune-part-three-box-office-record-9.7469680"
+    }
+  ],
+  "notes": [
+    "관점: 반전형(흥행 최고 vs 점수 최저) — 숫자 대비가 3초 안에 궁금증을 만들어서 골랐음",
+    "스타일: newsshorts(#22) — 세로·큰 숫자·이슈 해설에 맞고 모션만 모드에 어울리는 어두운 배경(◎)",
+    "비판 이유는 평론가 의견으로만 말함(사실 단정 안 함). 마블 로고·캐릭터·배우 얼굴은 그리지 않음",
+    "AI 컷 0 (모션만 모드)"
+  ],
+  "duration": 39.282,
+  "motion": {
+    "segments": [
+      {
+        "scene": 1,
+        "at": 0.0,
+        "dur": 4.065,
+        "kind": "motion",
+        "text": "역대 최고로 팔렸는데, 점수는 역대 최저예요.",
+        "fallback": false
+      },
+      {
+        "scene": 2,
+        "at": 4.065,
+        "dur": 7.146,
+        "kind": "motion",
+        "text": "어벤져스 둠스데이, 북미 첫 주말 3억 6천5백만 달러. 역대 1위예요.",
+        "fallback": false
+      },
+      {
+        "scene": 3,
+        "at": 11.211,
+        "dur": 5.905,
+        "kind": "motion",
+        "text": "그런데 평론가 점수는 41퍼센트. 마블 영화 중 꼴찌예요.",
+        "fallback": false
+      },
+      {
+        "scene": 4,
+        "at": 17.116,
+        "dur": 6.278,
+        "kind": "motion",
+        "text": "첫째 이유, 진짜 위기가 없어요. 누가 다칠지 걱정이 안 돼요.",
+        "fallback": false
+      },
+      {
+        "scene": 5,
+        "at": 23.394,
+        "dur": 5.097,
+        "kind": "motion",
+        "text": "둘째, 인물의 사연이 비어 있고, 그 자리를 추억 장면이 채워요.",
+        "fallback": false
+      },
+      {
+        "scene": 6,
+        "at": 28.491,
+        "dur": 4.57,
+        "kind": "motion",
+        "text": "셋째, 쿠키 영상으로 돈을 더 번다는 논란까지 나왔어요.",
+        "fallback": false
+      },
+      {
+        "scene": 7,
+        "at": 33.061,
+        "dur": 6.221,
+        "kind": "motion",
+        "text": "많이 본 영화가 꼭 재미있는 건 아니에요. 여러분은 어땠나요?",
+        "fallback": false
+      }
+    ],
+    "duration": 39.282,
+    "project": "motion",
+    "rendered": "2026-12-27T20:39:50"
+  },
+  "outputs": {
+    "final": "final.mp4",
+    "final_sub": "final_sub.mp4",
+    "thumb": "thumb.jpg",
+    "voice": "voice.mp3",
+    "srt": "voice.srt",
+    "ass": "voice.ass",
+    "seconds": 39.27,
+    "made": "2026-12-27T20:43:55",
+    "capcut": "capcut/",
+    "capcut_zip": "capcut.zip"
+  }
+}

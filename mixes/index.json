@@ -1,4 +1,23 @@
 {
-  "mixes": [],
-  "built": "2026-12-20T19:24:29"
+  "mixes": [
+    {
+      "slug": "2026-12-27-avengers-doomsday-boring",
+      "title": "어벤져스 둠스데이, 왜 재미없을까",
+      "format": "short",
+      "aspect": "9:16",
+      "status": "assembled",
+      "seconds": 39.27,
+      "style": "뉴스 카드 쇼츠 (세로)",
+      "credit_mode": "motion_only",
+      "ai_cuts": 0,
+      "final": "mixes/2026-12-27-avengers-doomsday-boring/final.mp4",
+      "final_sub": "mixes/2026-12-27-avengers-doomsday-boring/final_sub.mp4",
+      "thumb": "mixes/2026-12-27-avengers-doomsday-boring/thumb.jpg",
+      "capcut_zip": "mixes/2026-12-27-avengers-doomsday-boring/capcut.zip",
+      "capcut_url": null,
+      "created": "2026-12-27T20:26:04",
+      "updated": "2026-12-27T20:44:36"
+    }
+  ],
+  "built": "2026-12-27T20:44:36"
 }
