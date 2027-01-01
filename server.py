@@ -41,6 +41,8 @@ API
   POST /api/board/sketch     {"slug", "credit_cap", "confirm": true}   힉스필드 밑그림 도구로 장면별 덩어리 밑그림 (크레딧)
   POST /api/board/image      {"slug", "credit_cap", "confirm": true}   Nano Banana 3 로 실제 장면 이미지 (크레딧)
   POST /api/board/video      {"slug", "model", "credit_cap", "confirm": true}  고른 모델로 장면 영상 (크레딧)
+  POST /api/board/free       {"slug", "on", "app", "hour", "confirm": true}  🆓 날마다 무료 크레딧으로 장면 영상 (힉스필드 안 씀 · tools/free_apps.py)
+  POST /api/board/free-cost  {"slug", "app", "value"}     클립 하나의 값 고치기        GET /api/board/free?slug=   앱 · 오늘 몫 · 켜짐
   POST /api/board/join       {"slug"}                      장면 영상 이어 붙이기 → final.mp4
   PUT  /api/board/file?slug=&stage=sketch|image|video&scene=N&name=  (본문 = 파일)  손으로 만든 결과 넣기
 
@@ -72,6 +74,7 @@ import clips as cliptool  # noqa: E402
 import higgs_models  # noqa: E402
 import mix_api  # noqa: E402
 import board as boardtool  # noqa: E402
+import free_apps  # noqa: E402
 import shotlist as shottool  # noqa: E402
 
 _scan = {"running": False, "log": []}
@@ -362,6 +365,8 @@ def board_launch(step, b):
            "BOARD_DIR": str(boardtool.path_of(slug).resolve()).replace("\\", "/"),
            "TABLE": boardtool.table_md(bd), "IMAGE_MODEL": boardtool.IMAGE_MODEL, "SHOTLIST": shotlist_brief(bd)}
     extra = {"slug": slug, "topic": bd.get("title") or slug, "board_step": step}
+    if step in ("video", "final") and not b.get("force") and video_busy(slug, ("board-free",)):
+        return 409, {"error": "🆓 무료 크레딧 작업이 이 보드의 영상을 만드는 중이에요"}
     if step != "refine":
         if b.get("confirm") is not True:
             return 400, {"error": "힉스필드 크레딧이 드는 단계예요 — 크레딧 한도를 정하고 「크레딧 사용」에 체크해 주세요"}
@@ -392,6 +397,110 @@ def board_launch(step, b):
     if stage_now:
         boardtool.update(slug, {"stage": stage_now})
     return launch(kind, prompt_file, rep, f"higsmake 보드 {label} · {bd.get('title', slug)[:30]}", extra, force=bool(b.get("force")))
+
+
+# ── 🆓 날마다 무료 크레딧으로 영상 만들기 (⑤ 탭 · tools/free_apps.py) ──────
+def video_busy(slug, kinds):
+    return [j for j in jobs_view() if j.get("slug") == slug and j.get("kind") in kinds and j.get("status") in ACTIVE and not j.get("stale")]
+
+
+def job_failed(job_id):
+    """오늘 몫이 실패했거나 에이전트가 멈췄으면 같은 날 다시 할 수 있다."""
+    j = next((x for x in jobs_view() if x["id"] == job_id), None)
+    return j is None or j.get("status") == "failed" or bool(j.get("stale"))
+
+
+def free_set(b):
+    """켜면 오늘 몫을 바로 시작하고, 내일부터는 free_tick 이 정한 시각에 이어서 한다."""
+    slug = b["slug"]
+    if b.get("on") is not True:
+        with lock:
+            free_apps.set_daily(slug, on=False)
+        return 200, {"note": "껐어요"}
+    c = free_apps.cfg(b.get("app"))
+    if not c["ready"]:
+        return 400, {"error": f"{c['name']} — {c['note']}"}
+    if b.get("confirm") is not True:
+        return 400, {"error": f"「{c['name']} 무료 크레딧 사용을 허락합니다」에 체크해 주세요"}
+    try:
+        hour = int(b.get("hour", free_apps.DEFAULT_HOUR))
+    except (TypeError, ValueError):
+        hour = -1
+    if not 0 <= hour <= 23:
+        return 400, {"error": "시작 시각은 0~23시"}
+    if not any(s.get("blockout") for s in boardtool.load(slug)["scenes"]):
+        return 400, {"error": "먼저 ③ 탭에서 무료 덩어리 모션(또는 참고 그림)을 만들어 주세요"}
+    with lock:
+        old = free_apps.daily(slug)
+        free_apps.set_daily(slug, on=True, app=c["id"], hour=hour, since=old.get("since") if old.get("on") else free_apps.now())
+    if old.get("on") and old.get("app") == c["id"]:  # 시작 시각만 바꿈
+        return 200, {"note": "시작 시각을 바꿨어요"}
+    code, r = free_run(slug)
+    if code == 201:
+        return 200, {"job": r}
+    return (200 if code == 409 else code), {"note": r.get("error"), **({"error": r.get("error") or (r.get("log") or ["시작하지 못했어요"])[-1]} if code != 409 else {})}
+
+
+_free_lock = threading.Lock()
+
+
+def free_run(slug):
+    """오늘 몫 하나를 띄운다. 오늘 했거나, 같은 앱의 무료 몫을 다른 보드가 썼거나, 영상 작업이 돌고 있으면 409."""
+    with _free_lock:
+        bd, d = boardtool.load(slug), free_apps.daily(slug)
+        app = d.get("app") or free_apps.DEFAULT_APP
+        c, p = free_apps.cfg(app), free_apps.plan(bd, app)
+        if not p["todo"]:
+            with lock:
+                free_apps.set_daily(slug, on=False)
+            return 409, {"error": "모든 장면에 영상이 있어요 — 자동 제작을 껐어요"}
+        if not p["scenes"]:
+            return 409, {"error": f"한 장면 값({c['clip_cost']})이 하루 무료({c['daily_free']})보다 커서 만들 수 없어요"}
+        today = datetime.now().strftime("%Y-%m-%d")
+        for other, o in free_apps.daily().items():  # 하루 무료는 계정에 하나 — 보드끼리 나눠 쓰지 않는다
+            if o.get("last") == today and (o.get("last_app") == app or other == slug) and not job_failed(o.get("last_job")):
+                return 409, {"error": "오늘 몫은 이미 시작했어요 — 내일 이어서 해요" if other == slug
+                             else f"오늘 {c['name']} 무료 몫은 다른 보드가 쓰고 있어요 — 내일 이어서 해요"}
+        if video_busy(slug, ("board-free", "board-video", "board-final")):
+            return 409, {"error": "이 보드의 영상 작업이 돌고 있어요 — 끝나면 이어서 해요"}
+        bal = free_apps.balances().get(app)
+        rep = {"SLUG": slug, "TITLE": (bd.get("title") or slug).replace("`", ""), "ASPECT": bd.get("aspect", "9:16"),
+               "BOARD_DIR": str(boardtool.path_of(slug).resolve()).replace("\\", "/"), "TABLE": boardtool.table_md(bd), "SHOTLIST": shotlist_brief(bd),
+               "APP_ID": app, "APP_NAME": c["name"], "APP_URL": c["url"], "APP_MODEL": c["model"], "APP_UNIT": c["unit"], "APP_HOW": c["how"],
+               "APP_CLIP": f"{c['clip_cost']:g}", "APP_CLIP_MAX": str(c["clip_max"]), "APP_DAILY": str(c["daily_free"]),
+               "APP_BALANCE": f"{bal['value']} ({str(bal['at'])[:16]})" if bal else "기록 없음 — 화면에서 읽는다",
+               "SCENES": ", ".join(map(str, p["scenes"])), "CREDITS": f"{p['credits']:g}"}
+        code, job = launch("board-free", "board_free.md", rep, f"higsmake 🆓 무료 영상 · {c['name']} · {bd.get('title', slug)[:24]}",
+                           {"slug": slug, "topic": bd.get("title") or slug, "board_step": "free", "app": app, "scenes": p["scenes"], "credits": p["credits"]})
+        if code in (201, 502):  # 실행 실패도 적어 둔다 — 1분마다 되풀이하지 않게 (다시 누르면 바로 또 한다)
+            with lock:
+                free_apps.set_daily(slug, last=today, last_app=app, last_job=job["id"])
+        if code == 201:
+            boardtool.update(slug, {"stage": "video"})
+        return code, job
+
+
+def free_tick():
+    """켜 둔 보드를 켠 순서대로 — 정한 시각이 지났고 오늘 아직 안 했으면 오늘 몫을 시작한다."""
+    t = datetime.now()
+    for slug, d in sorted(free_apps.daily().items(), key=lambda x: x[1].get("since") or ""):
+        if not d.get("on") or t.hour < int(d.get("hour", free_apps.DEFAULT_HOUR)) or d.get("last") == t.strftime("%Y-%m-%d"):
+            continue
+        try:
+            code, r = free_run(slug)
+            if code not in (201, 409):
+                print("무료 영상 시작 실패:", slug, r.get("error") or r.get("log"), flush=True)
+        except Exception as e:  # noqa: BLE001 — 보드 하나가 잘못돼도 다음 보드는 한다
+            print("무료 영상 확인 실패:", slug, e, flush=True)
+
+
+def free_loop():
+    while True:
+        time.sleep(60)
+        try:
+            free_tick()
+        except Exception as e:  # noqa: BLE001
+            print("무료 영상 확인 실패:", e, flush=True)
 
 
 def shotlist_brief(bd):
@@ -544,6 +653,13 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(200, boardtool.load(q.get("slug", "")))
             except ValueError as e:
                 return self.send_json(404, {"error": str(e)})
+        if path == "/api/board/free":
+            from urllib.parse import parse_qs, urlparse
+            q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+            try:
+                return self.send_json(200, free_apps.view(boardtool.load(q.get("slug", ""))))
+            except ValueError as e:
+                return self.send_json(404, {"error": str(e)})
         if path == "/api/shotlists":
             return self.send_json(200, read_json(shottool.SHOTLISTS / "index.json", {"shotlists": []}))
         if path == "/api/shotlist/options":
@@ -685,6 +801,15 @@ class Handler(SimpleHTTPRequestHandler):
                 draft = bool(b.get("draft"))
                 return self.send_json(201, board_bg(slug, "board-animatic", lambda s: boardtool.animatic(s, draft),
                                                     "덩어리 모션 완료 → animatic.mp4 · 다음은 🎬 최종 영상 만들기"))
+            if path == "/api/board/free":
+                code, data = free_set(b)
+                return self.send_json(code, data)
+            if path == "/api/board/free-cost":
+                try:
+                    free_apps.set_cost(b.get("app"), b.get("value"))
+                except TypeError:
+                    raise ValueError("클립 값은 숫자로 적어 주세요")
+                return self.send_json(200, free_apps.view(boardtool.load(slug)))
             if path == "/api/board/join":
                 return self.send_json(201, board_bg(slug, "board-join", boardtool.join, "장면 영상 이어 붙이기 완료 → final.mp4"))
             step = path.rsplit("/", 1)[-1]
@@ -829,4 +954,5 @@ if __name__ == "__main__":
         sys.stdout.reconfigure(encoding="utf-8")
     srv = ThreadingHTTPServer((HOST, PORT), Handler)
     print(f"higsmake → http://{'localhost' if HOST == '127.0.0.1' else HOST}:{PORT}")
+    threading.Thread(target=free_loop, daemon=True).start()
     srv.serve_forever()

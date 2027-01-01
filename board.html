@@ -28,7 +28,7 @@
       <button role="tab" data-tab="2">② 화면 고치기</button>
       <button role="tab" data-tab="3">③ 덩어리 모션 <small>무료</small></button>
       <button role="tab" data-tab="4">④ 장면 이미지</button>
-      <button role="tab" data-tab="5">⑤ 영상</button>
+      <button role="tab" data-tab="5">⑤ 영상 <small>🆓 무료 · 힉스필드</small></button>
     </nav>
 
     <!-- ⓪ 샷리스트 (대본 전) -->
@@ -97,6 +97,7 @@
       <div id="motion"></div>
       <div class="scenes" id="grid3"></div>
 
+      <div class="actions"><button class="icon-btn" data-go="5" title="힉스필드 크레딧 없이, 날마다 무료 크레딧을 주는 앱으로 장면 영상을 만들어요"><span class="ic" aria-hidden="true">🆓</span><b>무료 크레딧으로 만들기</b><small>구글 Flow · Dreamina · Leonardo → ⑤ 탭에서 켜기</small></button></div>
       <div class="final-go" id="finalGo">
         <button class="icon-btn big" id="btnFinal" title="힉스필드 밑그림 → 장면 이미지 → 영상 → 이어 붙이기를 한 번에 (크레딧)"><span class="ic" aria-hidden="true">🎬</span><b>최종 영상 만들기</b><small>밑그림 → 장면 이미지 → 영상 → final.mp4 · 한 번에</small></button>
         <div class="f-opts">
@@ -121,6 +122,10 @@
 
     <!-- ⑤ 영상 -->
     <section class="tab" data-panel="5">
+      <h3 class="sub-h">🆓 무료 크레딧으로 만들기 <small>날마다 무료 크레딧을 주는 앱 · 힉스필드 크레딧 안 씀</small></h3>
+      <div class="apps" id="freeApps" role="radiogroup" aria-label="무료로 영상 만들 앱"></div>
+      <div class="free" id="freeGo" aria-live="polite"></div>
+      <h3 class="sub-h">힉스필드로 만들기 <small>크레딧</small></h3>
       <div class="form">
         <label class="full"><small>영상 모델 (힉스필드)</small><select id="vModel" aria-label="영상 모델"></select></label>
       </div>
@@ -139,6 +144,7 @@
   <div class="toast" id="toast"></div>
   <script src="assets/common.js"></script>
   <script src="assets/shotlist.js"></script>
+  <script src="assets/free.js"></script>
   <script src="assets/board.js"></script>
 </body>
 </html>

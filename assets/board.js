@@ -46,7 +46,7 @@ function render() {
   $("#aspect").value = B.aspect;
   renderEdit(); renderGrid("sketch"); renderGrid("image"); renderGrid("video"); renderCredit(); renderFinal(); renderMotion();
   $("#vModel").value = B.video_model || OPT.default_video_model; vNote();
-  renderShotLink();
+  renderShotLink(); loadFree();
 }
 
 function renderEdit() {

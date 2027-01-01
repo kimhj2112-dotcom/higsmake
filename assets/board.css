@@ -112,3 +112,19 @@
 .f-opts .ok { display: flex; gap: 8px; align-items: center; }
 .manual { margin-top: 12px; }
 .manual summary { cursor: pointer; color: var(--sub); }
+
+/* ⑤ 🆓 무료 크레딧 앱 고르기 */
+.sub-h { margin: 22px 0 10px; font-size: 17px; }
+.sub-h small { color: var(--sub); font-weight: 400; }
+.apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.app { display: grid; gap: 3px; align-content: start; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--bg2); color: var(--ink); font: inherit; cursor: pointer; }
+.app:hover:not([disabled]) { border-color: var(--accent-2); }
+.app:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.app[aria-checked=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.app[disabled] { opacity: .5; cursor: not-allowed; }
+.app strong { font-size: 18px; }
+.app small { color: var(--sub); font-size: 12px; }
+.free .final-go { margin-top: 12px; }
+.free .final-go .hint { flex: 1 1 100%; margin: 0; }
+.free .icon-btn.on { outline: 2px solid var(--yellow); }
