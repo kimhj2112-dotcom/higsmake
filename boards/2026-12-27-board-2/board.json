@@ -6,7 +6,7 @@
   "style": "눈 내리는 러시아 타이가, 흐린 회청색 한낮, 시네마틱 실사, 거의 흑백의 차가운 색감",
   "seconds": 30.0,
   "source_text": "눈 내리는 상공 — 위에서 내려다본 매가 설원 위를 활공한다\n카메라가 내려와 지상 — 사냥꾼이 소총을 들어 하늘의 매를 겨눈다\n방아쇠 — 장갑 낀 검지가 방아쇠를 당긴다\n총알 — 총구 섬광, 총알이 눈발을 가르며 매를 향해 날아간다\n회피 — 매가 몸을 비틀어 총알을 간신히 피한다\n반격 — 매가 날개를 접고 사냥꾼을 향해 내리꽂는다\n회피 — 사냥꾼이 몸을 던져 피하다 눈밭에 넘어진다",
-  "stage": "motion",
+  "stage": "image",
   "image_model": "Nano Banana 3",
   "video_model": "muse_video_2",
   "scenes": [
@@ -19,7 +19,12 @@
       "visual": "굵은 눈발 속, 청회색 등과 줄무늬 꼬리깃을 펼친 참매가 화면 가운데에서 활공한다. 한참 아래로 눈 덮인 타이가 숲 가장자리와 두 줄 바퀴 자국 난 굽은 눈길, 트인 설원이 보인다(순록 추격의 그 숲). 흐린 회백색 빛, 거의 흑백의 차가운 색감.",
       "sound": "거센 바람 소리 · 깃털이 바람을 가르는 소리 · 낮은 저음 드론 시작",
       "camera": "탑다운에 가까운 하이 앵글 · 매 바로 위에서 같은 속도로 따라가다 천천히 아래로 크레인 다운 · 광각",
-      "blockout": "boards/2026-12-27-board-2/blockout/scene1.png"
+      "blockout": "boards/2026-12-27-board-2/blockout/scene1.png",
+      "image": {
+        "file": "boards/2026-12-27-board-2/image/scene1.png",
+        "via": "downloads:hf_20270101_023212_dc1e345b-7b39-4b84-b794-3cd6ba00e287.f1a569a4bcee1959e21ecc97c6ab9325a885f200f1eb0596e7fe5b7779ec80d7.png",
+        "at": "2027-01-01T11:35:18"
+      }
     },
     {
       "n": 2,
@@ -30,7 +35,12 @@
       "visual": "설원 가장자리, 사냥꾼 드미트리(회갈색 우샨카 · 올리브색 패딩 · 짙은 수염 · 붉게 언 뺨)가 눈밭에 버티고 서서 나무 개머리판의 볼트액션 소총을 어깨에 대고 하늘을 겨눈다. 그의 어깨 너머 눈 쏟아지는 하늘에 작은 매가 원을 그린다. 뒤로 눈 쌓인 전나무 숲.",
       "sound": "바람 · 눈 밟는 소리 · 볼트를 당겨 장전하는 금속음 · 거친 숨",
       "camera": "1번에서 이어진 크레인 다운이 사냥꾼 어깨 뒤에 닿음 · 오버숄더 로우 앵글로 하늘의 매를 올려다봄 · 천천히 푸시 인",
-      "blockout": "boards/2026-12-27-board-2/blockout/scene2.png"
+      "blockout": "boards/2026-12-27-board-2/blockout/scene2.png",
+      "image": {
+        "file": "boards/2026-12-27-board-2/image/scene2.png",
+        "via": "downloads:hf_20270101_023743_ff1b930d-a997-4b17-8b69-85a335d0c8c6.644e4146ca89ef69f536a8b1d5e605d160de215c1cd1299a5049311528806acb.png",
+        "at": "2027-01-01T11:40:21"
+      }
     },
     {
       "n": 3,
@@ -41,7 +51,12 @@
       "visual": "두꺼운 가죽 장갑을 낀 검지가 차가운 금속 방아쇠에 걸려 있다가 천천히 당긴다. 장갑과 총몸에 눈송이가 내려앉는다. 배경은 흐릿한 올리브색 재킷.",
       "sound": "모든 소리가 잦아들고 심장 박동 · 방아쇠가 걸리는 작은 딸깍 소리",
       "camera": "익스트림 클로즈업 · 방아쇠 옆 고정 · 얕은 심도 · 당기는 순간 살짝 푸시 인",
-      "blockout": "boards/2026-12-27-board-2/blockout/scene3.png"
+      "blockout": "boards/2026-12-27-board-2/blockout/scene3.png",
+      "image": {
+        "file": "boards/2026-12-27-board-2/image/scene3.png",
+        "via": "downloads:hf_20270101_024204_4180f3a4-8682-497a-832a-753c2a43496f.c37483446c2d8351834135a365d5b5c0b449fafcbc56878925303cd8c4a4407e.png",
+        "at": "2027-01-01T11:43:55"
+      }
     },
     {
       "n": 4,
@@ -52,7 +67,12 @@
       "visual": "총구에서 주황빛 섬광과 연기가 터지고, 총알이 눈송이를 가르며 공기의 일렁임을 남긴 채 하늘로 곧장 솟는다. 멀리 위쪽에 날개를 편 매가 점점 커진다.",
       "sound": "귀를 찢는 총성 → 메아리가 숲에 번짐 · 총알이 공기를 찢는 쉭 소리",
       "camera": "총알 바로 뒤를 따라가는 추적 샷(불릿 캠) · 총구에서 하늘로 급가속 · 약한 슬로모션",
-      "blockout": "boards/2026-12-27-board-2/blockout/scene4.png"
+      "blockout": "boards/2026-12-27-board-2/blockout/scene4.png",
+      "image": {
+        "file": "boards/2026-12-27-board-2/image/scene4.png",
+        "via": "downloads:hf_20270101_024607_93501126-5321-40fa-9a6e-8f0480b77eb6.a04427cb0895f3ddf02897608786c7960b2fb0f1cffaa8a38e409898a30c4f5f.png",
+        "at": "2027-01-01T11:48:01"
+      }
     },
     {
       "n": 5,
@@ -63,7 +83,12 @@
       "visual": "매가 몸을 옆으로 비틀며 한쪽 날개를 접어 급히 피하고, 총알이 깃털 몇 가닥을 스치며 지나간다. 흩어진 깃털과 눈송이가 공중에 멈춘 듯 떠 있다. 주황빛 눈이 아래 사냥꾼을 노려본다.",
       "sound": "총알이 귀 옆을 스치는 휙 소리 · 날갯짓 한 번 · 짧은 매 울음",
       "camera": "매 옆 같은 높이에서 슬로모션(초고속 촬영 느낌) · 몸을 비트는 동안 매 주위를 반 바퀴 돎",
-      "blockout": "boards/2026-12-27-board-2/blockout/scene5.png"
+      "blockout": "boards/2026-12-27-board-2/blockout/scene5.png",
+      "image": {
+        "file": "boards/2026-12-27-board-2/image/scene5.png",
+        "via": "downloads:hf_20270101_025024_d21f29ca-fdb1-43df-b3c2-c15ea9b1aba4.8dbb18f98b039b89cc28e67e349d758bfa8ebd467e992442def56c1a849d3c51.png",
+        "at": "2027-01-01T11:52:30"
+      }
     },
     {
       "n": 6,
@@ -74,7 +99,12 @@
       "visual": "매가 날개를 반쯤 접고 머리부터 급강하하며 노란 발톱을 앞으로 내민다. 아래로 설원 위의 작은 사냥꾼이 빠르게 커지고, 그는 다시 장전하려다 고개를 든다.",
       "sound": "바람이 거세지는 하강음 · 날카로운 매 울음 · 저음이 고조됨",
       "camera": "매 등 뒤에서 함께 내리꽂는 추적 샷 → 마지막 1초는 사냥꾼 쪽에서 덮쳐 오는 매를 올려다보는 역샷",
-      "blockout": "boards/2026-12-27-board-2/blockout/scene6.png"
+      "blockout": "boards/2026-12-27-board-2/blockout/scene6.png",
+      "image": {
+        "file": "boards/2026-12-27-board-2/image/scene6.png",
+        "via": "downloads:hf_20270101_025513_cfb856be-de1f-4792-b9f0-3ae96eaa31e4.c74a9c0c53fd1f3847233181871dfd56874393775a85216142a82bf8d0f77661.png",
+        "at": "2027-01-01T11:57:21"
+      }
     },
     {
       "n": 7,
@@ -85,10 +115,15 @@
       "visual": "발톱이 우샨카를 스치기 직전, 드미트리가 옆으로 몸을 던져 깊은 눈밭에 넘어진다. 소총이 눈 위로 튕기고 눈가루가 터진다. 매는 머리 위를 스쳐 다시 눈 내리는 하늘로 솟구친다. 사냥꾼은 눈투성이로 누운 채 하늘을 올려다본다.",
       "sound": "퍽 하고 눈에 처박히는 소리 · 거친 숨 · 멀어지는 날갯짓 · 바람만 남고 페이드 아웃",
       "camera": "눈높이 미디엄 와이드 · 넘어지는 순간 핸드헬드 흔들림 → 매가 솟을 때 천천히 틸트 업 · 끝은 고정",
-      "blockout": "boards/2026-12-27-board-2/blockout/scene7.png"
+      "blockout": "boards/2026-12-27-board-2/blockout/scene7.png",
+      "image": {
+        "file": "boards/2026-12-27-board-2/image/scene7.png",
+        "via": "downloads:hf_20270101_025948_b6a2f51b-9d12-46a0-83f7-11592f924585.342926c6a8294bbb80e144b19f2dbf9f8ba3aef255473c91e3a285b2b272a61b.png",
+        "at": "2027-01-01T12:01:22"
+      }
     }
   ],
-  "updated": "2026-12-27T17:36:28",
+  "updated": "2027-01-01T12:01:22",
   "shotlist": "2026-12-27-shots-2",
   "animatic": {
     "file": "boards/2026-12-27-board-2/animatic.mp4",
