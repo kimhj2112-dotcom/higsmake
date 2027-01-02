@@ -24,6 +24,11 @@
         "file": "boards/2026-12-27-board-2/image/scene1.png",
         "via": "downloads:hf_20270101_023212_dc1e345b-7b39-4b84-b794-3cd6ba00e287.f1a569a4bcee1959e21ecc97c6ab9325a885f200f1eb0596e7fe5b7779ec80d7.png",
         "at": "2027-01-01T11:35:18"
+      },
+      "video": {
+        "file": "boards/2026-12-27-board-2/video/scene1.mp4",
+        "via": "downloads:dreamina_hawk_scene1.mp4",
+        "at": "2027-01-02T14:08:28"
       }
     },
     {
@@ -123,7 +128,7 @@
       }
     }
   ],
-  "updated": "2027-01-01T19:50:21",
+  "updated": "2027-01-02T14:08:28",
   "shotlist": "2026-12-27-shots-2",
   "animatic": {
     "file": "boards/2026-12-27-board-2/animatic.mp4",

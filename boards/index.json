@@ -6,7 +6,7 @@
       "stage": "video",
       "scenes": 7,
       "seconds": 30.0,
-      "updated": "2027-01-01T19:50:21",
+      "updated": "2027-01-02T14:08:28",
       "thumb": "boards/2026-12-27-board-2/image/scene1.png",
       "aspect": "16:9",
       "shotlist": "2026-12-27-shots-2",
@@ -15,7 +15,7 @@
       "done": {
         "sketch": 0,
         "image": 7,
-        "video": 0
+        "video": 1
       }
     },
     {
