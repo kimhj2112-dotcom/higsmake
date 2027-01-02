@@ -6,7 +6,7 @@
   "style": "눈 내리는 러시아 타이가, 흐린 회청색 한낮, 시네마틱 실사",
   "seconds": 30.0,
   "source_text": "눈 내리는 숲길을 위에서 — 멀리 순록이 달리고 SUV가 뒤쫓는다\nSUV 뒤에서 낮게 따라가며 — 바퀴가 눈을 튀기고 앞에 순록\n차 안 사냥꾼 — 앞유리 너머로 순록을 노려본다\n사냥꾼 시점 — 순록이 갑자기 오른쪽으로 방향을 튼다\n옆에서 와이드 — 핸들을 꺾자 SUV 뒤가 미끄러지며 눈보라\n사냥꾼 얼굴 클로즈업 — 급박한 표정으로 핸들을 반대로 감는다\nSUV가 자세를 잡고 설원으로 순록을 다시 따라붙는다\n",
-  "stage": "motion",
+  "stage": "video",
   "image_model": "Nano Banana 3",
   "video_model": "muse_video_2",
   "scenes": [
@@ -19,7 +19,12 @@
       "visual": "눈 덮인 타이가 숲 사이로 굽은 비포장 눈길. 화면 위쪽 멀리 회갈색 순록이 달리고, 진녹색 각진 SUV가 바퀴 자국을 따라 뒤쫓는다. 흐린 회청색 한낮, 굵은 눈발, 숲은 거의 흑백.",
       "sound": "바람 · 눈발 소리, 멀리서 낮게 울리는 디젤 엔진, 긴장감 있는 저음 드론 시작",
       "camera": "익스트림 와이드 · 하이 앵글(드론) · 차를 따라 천천히 앞으로 이동 · 광각",
-      "blockout": "boards/2026-12-27-board/blockout/scene1.png"
+      "blockout": "boards/2026-12-27-board/blockout/scene1.png",
+      "video": {
+        "file": "boards/2026-12-27-board/video/scene1.mp4",
+        "via": "downloads:hailuo-03_Aerial_drone_view_high_angle_over_a_narrow_winding_unpaved_road_through_a_snow-c-0.mp4",
+        "at": "2027-01-02T14:24:15"
+      }
     },
     {
       "n": 2,
@@ -88,7 +93,7 @@
       "blockout": "boards/2026-12-27-board/blockout/scene7.png"
     }
   ],
-  "updated": "2026-12-27T10:43:03",
+  "updated": "2027-01-02T14:24:15",
   "shotlist": "2026-12-27-shots",
   "animatic": {
     "file": "boards/2026-12-27-board/animatic.mp4",
