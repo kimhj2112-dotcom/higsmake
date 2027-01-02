@@ -41,7 +41,7 @@ API
   POST /api/board/sketch     {"slug", "credit_cap", "confirm": true}   힉스필드 밑그림 도구로 장면별 덩어리 밑그림 (크레딧)
   POST /api/board/image      {"slug", "credit_cap", "confirm": true}   Nano Banana 3 로 실제 장면 이미지 (크레딧)
   POST /api/board/video      {"slug", "model", "credit_cap", "confirm": true}  고른 모델로 장면 영상 (크레딧)
-  POST /api/board/free       {"slug", "on", "app", "hour", "confirm": true}  🆓 날마다 무료 크레딧으로 장면 영상 (힉스필드 안 씀 · tools/free_apps.py)
+  POST /api/board/free       {"slug", "app", "on", "hour", "now"?}  🆓 앱마다 날마다 무료 크레딧으로 장면 영상 (힉스필드 안 씀 · tools/free_apps.py)
   POST /api/board/free-cost  {"slug", "app", "value"}     클립 하나의 값 고치기        GET /api/board/free?slug=   앱 · 오늘 몫 · 켜짐
   POST /api/board/join       {"slug"}                      장면 영상 이어 붙이기 → final.mp4
   PUT  /api/board/file?slug=&stage=sketch|image|video&scene=N&name=  (본문 = 파일)  손으로 만든 결과 넣기
@@ -411,17 +411,20 @@ def job_failed(job_id):
 
 
 def free_set(b):
-    """켜면 오늘 몫을 바로 시작하고, 내일부터는 free_tick 이 정한 시각에 이어서 한다."""
+    """앱 하나를 켜고 끈다 — 켜면 오늘 몫을 바로 시작하고, 내일부터는 free_tick 이 그 앱의 시각에 이어서 한다.
+    무료 크레딧만 쓰므로 힉스필드처럼 「크레딧 사용」 체크를 받지 않는다 (구매 · 충전 · 구독은 지시서가 막는다)."""
     slug = b["slug"]
+    try:
+        c = free_apps.cfg(b.get("app") or free_apps.DEFAULT_APP)
+    except ValueError as e:
+        return 400, {"error": str(e)}
+    app = c["id"]
     if b.get("on") is not True:
         with lock:
-            free_apps.set_daily(slug, on=False)
-        return 200, {"note": "껐어요"}
-    c = free_apps.cfg(b.get("app"))
+            free_apps.set_daily(slug, app, on=False)
+        return 200, {"note": f"{c['name']} 자동 제작을 껐어요"}
     if not c["ready"]:
         return 400, {"error": f"{c['name']} — {c['note']}"}
-    if b.get("confirm") is not True:
-        return 400, {"error": f"「{c['name']} 무료 크레딧 사용을 허락합니다」에 체크해 주세요"}
     try:
         hour = int(b.get("hour", free_apps.DEFAULT_HOUR))
     except (TypeError, ValueError):
@@ -431,11 +434,11 @@ def free_set(b):
     if not any(s.get("blockout") for s in boardtool.load(slug)["scenes"]):
         return 400, {"error": "먼저 ③ 탭에서 무료 덩어리 모션(또는 참고 그림)을 만들어 주세요"}
     with lock:
-        old = free_apps.daily(slug)
-        free_apps.set_daily(slug, on=True, app=c["id"], hour=hour, since=old.get("since") if old.get("on") else free_apps.now())
-    if old.get("on") and old.get("app") == c["id"]:  # 시작 시각만 바꿈
-        return 200, {"note": "시작 시각을 바꿨어요"}
-    code, r = free_run(slug)
+        old = free_apps.daily(slug).get(app, {})
+        free_apps.set_daily(slug, app, on=True, hour=hour, since=old.get("since") if old.get("on") else free_apps.now())
+    if old.get("on") and not b.get("now"):  # 이미 켜져 있음 → 시작 시각만 바꿈
+        return 200, {"note": f"{c['name']} 시작 시각을 {hour}시로 바꿨어요"}
+    code, r = free_run(slug, app)
     if code == 201:
         return 200, {"job": r}
     return (200 if code == 409 else code), {"note": r.get("error"), **({"error": r.get("error") or (r.get("log") or ["시작하지 못했어요"])[-1]} if code != 409 else {})}
@@ -444,29 +447,32 @@ def free_set(b):
 _free_lock = threading.Lock()
 
 
-def free_run(slug):
-    """오늘 몫 하나를 띄운다. 오늘 했거나, 같은 앱의 무료 몫을 다른 보드가 썼거나, 영상 작업이 돌고 있으면 409."""
+def free_run(slug, app):
+    """앱 하나의 오늘 몫을 띄운다. 오늘 했거나, 그 앱의 무료 몫을 다른 보드가 썼거나, 이 보드의 영상 작업이 돌고 있으면 409.
+    한 보드에 여러 앱을 켜 두면 하나씩 차례로 — 앞 앱이 끝나면 다음 확인(1분)에 남은 장면으로 이어 간다."""
     with _free_lock:
-        bd, d = boardtool.load(slug), free_apps.daily(slug)
-        app = d.get("app") or free_apps.DEFAULT_APP
+        bd = boardtool.load(slug)
         c, p = free_apps.cfg(app), free_apps.plan(bd, app)
         if not p["todo"]:
             with lock:
-                free_apps.set_daily(slug, on=False)
+                for a, v in free_apps.daily(slug).items():
+                    if v.get("on"):
+                        free_apps.set_daily(slug, a, on=False)
             return 409, {"error": "모든 장면에 영상이 있어요 — 자동 제작을 껐어요"}
         if not p["scenes"]:
             return 409, {"error": f"한 장면 값({c['clip_cost']})이 하루 무료({c['daily_free']})보다 커서 만들 수 없어요"}
         today = datetime.now().strftime("%Y-%m-%d")
-        for other, o in free_apps.daily().items():  # 하루 무료는 계정에 하나 — 보드끼리 나눠 쓰지 않는다
-            if o.get("last") == today and (o.get("last_app") == app or other == slug) and not job_failed(o.get("last_job")):
-                return 409, {"error": "오늘 몫은 이미 시작했어요 — 내일 이어서 해요" if other == slug
+        for other, apps in free_apps.daily().items():  # 앱의 하루 무료는 계정에 하나 — 보드끼리 나눠 쓰지 않는다
+            o = apps.get(app, {})
+            if o.get("last") == today and not job_failed(o.get("last_job")):
+                return 409, {"error": f"오늘 {c['name']} 몫은 이미 시작했어요 — 내일 이어서 해요" if other == slug
                              else f"오늘 {c['name']} 무료 몫은 다른 보드가 쓰고 있어요 — 내일 이어서 해요"}
         if video_busy(slug, ("board-free", "board-video", "board-final")):
             return 409, {"error": "이 보드의 영상 작업이 돌고 있어요 — 끝나면 이어서 해요"}
         bal = free_apps.balances().get(app)
         rep = {"SLUG": slug, "TITLE": (bd.get("title") or slug).replace("`", ""), "ASPECT": bd.get("aspect", "9:16"),
                "BOARD_DIR": str(boardtool.path_of(slug).resolve()).replace("\\", "/"), "TABLE": boardtool.table_md(bd), "SHOTLIST": shotlist_brief(bd),
-               "APP_ID": app, "APP_NAME": c["name"], "APP_URL": c["url"], "APP_MODEL": c["model"], "APP_UNIT": c["unit"], "APP_HOW": c["how"],
+               "APP_ID": app, "APP_NAME": c["name"], "APP_URL": c["url"], "APP_MODEL": c["model"], "APP_NOTE": c["note"], "APP_UNIT": c["unit"], "APP_HOW": c["how"],
                "APP_CLIP": f"{c['clip_cost']:g}", "APP_CLIP_MAX": str(c["clip_max"]), "APP_DAILY": str(c["daily_free"]),
                "APP_BALANCE": f"{bal['value']} ({str(bal['at'])[:16]})" if bal else "기록 없음 — 화면에서 읽는다",
                "SCENES": ", ".join(map(str, p["scenes"])), "CREDITS": f"{p['credits']:g}"}
@@ -474,24 +480,25 @@ def free_run(slug):
                            {"slug": slug, "topic": bd.get("title") or slug, "board_step": "free", "app": app, "scenes": p["scenes"], "credits": p["credits"]})
         if code in (201, 502):  # 실행 실패도 적어 둔다 — 1분마다 되풀이하지 않게 (다시 누르면 바로 또 한다)
             with lock:
-                free_apps.set_daily(slug, last=today, last_app=app, last_job=job["id"])
+                free_apps.set_daily(slug, app, last=today, last_job=job["id"])
         if code == 201:
             boardtool.update(slug, {"stage": "video"})
         return code, job
 
 
 def free_tick():
-    """켜 둔 보드를 켠 순서대로 — 정한 시각이 지났고 오늘 아직 안 했으면 오늘 몫을 시작한다."""
+    """켜 둔 (보드, 앱) 을 켠 순서대로 — 그 앱의 시각이 지났고 오늘 아직 안 했으면 오늘 몫을 시작한다."""
     t = datetime.now()
-    for slug, d in sorted(free_apps.daily().items(), key=lambda x: x[1].get("since") or ""):
+    todo = [(v.get("since") or "", slug, app, v) for slug, apps in free_apps.daily().items() for app, v in apps.items()]
+    for _, slug, app, d in sorted(todo, key=lambda x: x[0]):
         if not d.get("on") or t.hour < int(d.get("hour", free_apps.DEFAULT_HOUR)) or d.get("last") == t.strftime("%Y-%m-%d"):
             continue
         try:
-            code, r = free_run(slug)
+            code, r = free_run(slug, app)
             if code not in (201, 409):
-                print("무료 영상 시작 실패:", slug, r.get("error") or r.get("log"), flush=True)
+                print("무료 영상 시작 실패:", slug, app, r.get("error") or r.get("log"), flush=True)
         except Exception as e:  # noqa: BLE001 — 보드 하나가 잘못돼도 다음 보드는 한다
-            print("무료 영상 확인 실패:", slug, e, flush=True)
+            print("무료 영상 확인 실패:", slug, app, e, flush=True)
 
 
 def free_loop():

@@ -1,6 +1,7 @@
 """🆓 무료 크레딧으로 영상 만들기 — 장면 보드 ⑤ 탭 (makelong 의 「무료 크레딧 앱」과 같은 앱 · 같은 방식).
 
-날마다 무료 크레딧을 주는 영상 앱 하나를 골라, 아직 영상이 없는 장면을 하루 무료 몫만큼씩 만든다. 힉스필드 크레딧은 쓰지 않는다.
+날마다 무료 크레딧을 주는 영상 앱(구글 Flow · Dreamina · Leonardo)을 앱마다 따로 켜면, 아직 영상이 없는 장면을 그 앱의 하루 무료 몫만큼씩 만든다.
+여러 앱을 함께 켜면 한 보드에서 앱을 하나씩 차례로 돌려 하루에 더 많은 장면을 만든다. 힉스필드 크레딧은 쓰지 않는다.
 켜짐 · 단가 · 잔액은 PC 마다 다르므로 data/ 에만 둔다 (git 에 안 올라감 → 두 PC 가 같은 보드를 동시에 만들지 않는다).
 
   python tools/free_apps.py show [<보드 slug>]      앱 · 단가 · 잔액 (+ 오늘 몫)
@@ -16,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from common import DATA, read_json, write_json  # noqa: E402
 
-DAILY_FILE = DATA / "free_daily.json"   # {slug: {on, app, hour, since, last, last_app, last_job}} — 서버만 쓴다
+DAILY_FILE = DATA / "free_daily.json"   # {slug: {app: {on, hour, since, last, last_job}}} — 앱마다 따로 켠다 · 서버만 쓴다
 APPS_FILE = DATA / "free_apps.json"     # {app: {clip_cost, cost_at, balance, balance_at}} — 에이전트 · 사이트가 쓴다
 DEFAULT_HOUR = 9
 
@@ -25,10 +26,11 @@ DEFAULT_HOUR = 9
 APPS = {
     "flow": {"name": "구글 Flow", "model": "Veo 3.1 Lite", "unit": "크레딧", "daily_free": 50, "clip_cost": 10, "clip_max": 8, "official": True,
              "url": "https://labs.google/fx/tools/flow", "note": "클립 4 · 6 · 8초 · 720p · 공식 도움말의 단가"},
-    "dreamina": {"name": "Dreamina", "model": "Seedance 2.0 (무료 계정에 열린 모델)", "unit": "크레딧", "daily_free": 120, "clip_cost": 40, "clip_max": 5,
-                 "official": False, "url": "https://dreamina.capcut.com/ai-tool/home", "note": "클립 값은 추정 — 실제로 쓴 값을 재서 고쳐요"},
-    "leonardo": {"name": "Leonardo AI", "model": "무료 계정에 열린 영상 모델 (Motion 계열)", "unit": "토큰", "daily_free": 150, "clip_cost": 50, "clip_max": 5,
-                 "official": False, "url": "https://app.leonardo.ai/", "note": "클립 값은 추정 — 실제로 쓴 값을 재서 고쳐요"},
+    "dreamina": {"name": "Dreamina", "model": "Dreamina Video 1.0", "unit": "크레딧", "daily_free": 120, "clip_cost": 40, "clip_max": 5,
+                 "official": False, "url": "https://dreamina.capcut.com/ai-tool/home",
+                 "note": "무료 계정은 Dreamina Video 1.0 만 — Seedance 2.0 · 2.0 Mini 는 구독이 필요해 고르지 않아요 · 클립 값은 추정"},
+    "leonardo": {"name": "Leonardo AI", "model": "Auto Video", "unit": "토큰", "daily_free": 150, "clip_cost": 90, "clip_max": 5,
+                 "official": False, "url": "https://app.leonardo.ai/", "note": "무료 계정의 영상 모델은 Auto Video (클립당 약 75~90 토큰) · 클립 값은 추정"},
     "muse": {"name": "Muse Video 2", "model": "Muse Video 2", "unit": "크레딧", "daily_free": None, "clip_cost": None, "clip_max": 5,
              "official": False, "url": "https://muse.ai/", "note": "무료 분량이 확인되지 않아 아직 고를 수 없어요"},
 }
@@ -110,24 +112,40 @@ def plan(b, app):
             "days": -(-len(todo) // per) if per else None}
 
 
+def _norm(d):
+    """옛 모양 {on, app, hour, since, last, last_app, last_job} (보드에 앱 하나) → 앱마다 {on, hour, since, last, last_job}."""
+    if not isinstance(d, dict):
+        return {}
+    if "app" in d or "on" in d:
+        app = d.get("app") or DEFAULT_APP
+        one = {k: d[k] for k in ("on", "hour", "since", "last", "last_job") if k in d}
+        if d.get("last_app") and d.get("last_app") != app:
+            one.pop("last", None)
+        return {app: one} if app in APPS else {}
+    return {a: v for a, v in d.items() if a in APPS and isinstance(v, dict)}
+
+
 def daily(slug=None):
-    d = read_json(DAILY_FILE, {})
+    """{slug: {app: {...}}} — slug 를 주면 그 보드의 {app: {...}}."""
+    d = {k: _norm(v) for k, v in read_json(DAILY_FILE, {}).items()}
     return d if slug is None else d.get(slug, {})
 
 
-def set_daily(slug, **kw):
-    """서버가 lock 안에서 부른다."""
-    d = read_json(DAILY_FILE, {})
-    d[slug] = {**d.get(slug, {}), **kw}
+def set_daily(slug, app, **kw):
+    """서버가 lock 안에서 부른다 — 한 앱의 켜짐 · 시각 · 마지막 실행."""
+    cfg(app)
+    d = {k: _norm(v) for k, v in read_json(DAILY_FILE, {}).items()}
+    b = d.setdefault(slug, {})
+    b[app] = {**b.get(app, {}), **kw}
     write_json(DAILY_FILE, d)
-    return d[slug]
+    return b[app]
 
 
 def view(b):
-    """사이트 카드용 — 앱마다 단가 · 잔액 · 오늘 몫, 이 보드의 켜짐."""
-    bal = balances()
-    return {"apps": [{**cfg(a), "balance": bal.get(a), "plan": plan(b, a)} for a in APPS],
-            "daily": daily(b["slug"]), "default_app": DEFAULT_APP, "default_hour": DEFAULT_HOUR}
+    """사이트 카드용 — 앱마다 단가 · 잔액 · 오늘 몫 · 이 보드에서 켜짐."""
+    bal, mine = balances(), daily(b["slug"])
+    return {"apps": [{**cfg(a), "balance": bal.get(a), "plan": plan(b, a), "daily": mine.get(a, {})} for a in APPS],
+            "default_app": DEFAULT_APP, "default_hour": DEFAULT_HOUR}
 
 
 if __name__ == "__main__":

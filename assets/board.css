@@ -128,3 +128,7 @@
 .free .final-go { margin-top: 12px; }
 .free .final-go .hint { flex: 1 1 100%; margin: 0; }
 .free .icon-btn.on { outline: 2px solid var(--yellow); }
+.app.is-on { border-color: var(--yellow); }
+.app .on-tag { font-size: 12px; font-weight: 600; color: var(--yellow); }
+#makeApps3 { margin: 8px 0 4px; }
+#finalOpts[hidden], #higgsVideo[hidden] { display: none; }

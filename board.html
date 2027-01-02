@@ -97,10 +97,11 @@
       <div id="motion"></div>
       <div class="scenes" id="grid3"></div>
 
-      <div class="actions"><button class="icon-btn" data-go="5" title="힉스필드 크레딧 없이, 날마다 무료 크레딧을 주는 앱으로 장면 영상을 만들어요"><span class="ic" aria-hidden="true">🆓</span><b>무료 크레딧으로 만들기</b><small>구글 Flow · Dreamina · Leonardo → ⑤ 탭에서 켜기</small></button></div>
+      <h3 class="sub-h">영상을 만들 앱 <small>🆓 앱은 하루 무료 몫만 · 힉스필드는 유료 크레딧</small></h3>
+      <div class="apps" id="makeApps3" role="radiogroup" aria-label="영상을 만들 앱 (③)"></div>
       <div class="final-go" id="finalGo">
         <button class="icon-btn big" id="btnFinal" title="힉스필드 밑그림 → 장면 이미지 → 영상 → 이어 붙이기를 한 번에 (크레딧)"><span class="ic" aria-hidden="true">🎬</span><b>최종 영상 만들기</b><small>밑그림 → 장면 이미지 → 영상 → final.mp4 · 한 번에</small></button>
-        <div class="f-opts">
+        <div class="f-opts" id="finalOpts">
           <label><small>영상 모델</small><select id="fModel" aria-label="최종 영상 모델"></select></label>
           <label><small>크레딧 한도 (세 단계 합)</small><input type="number" id="fCap" min="1" max="2000" step="1" aria-label="최종 영상 크레딧 한도"></label>
           <label class="ok"><input type="checkbox" id="fOk"> 힉스필드 크레딧 사용을 허락합니다 <small>(이 보드에서 기억 · 한도 안에서만 · 충전·구독은 안 함)</small></label>
@@ -122,15 +123,17 @@
 
     <!-- ⑤ 영상 -->
     <section class="tab" data-panel="5">
-      <h3 class="sub-h">🆓 무료 크레딧으로 만들기 <small>날마다 무료 크레딧을 주는 앱 · 힉스필드 크레딧 안 씀</small></h3>
-      <div class="apps" id="freeApps" role="radiogroup" aria-label="무료로 영상 만들 앱"></div>
+      <h3 class="sub-h">영상을 만들 앱 <small>🆓 앱마다 날마다 자동 제작을 따로 켤 수 있어요 · 힉스필드 크레딧 안 씀</small></h3>
+      <div class="apps" id="freeApps" role="radiogroup" aria-label="영상을 만들 앱 (⑤)"></div>
       <div class="free" id="freeGo" aria-live="polite"></div>
-      <h3 class="sub-h">힉스필드로 만들기 <small>크레딧</small></h3>
+      <div id="higgsVideo">
+      <h3 class="sub-h">힉스필드로 만들기 <small>유료 크레딧</small></h3>
       <div class="form">
         <label class="full"><small>영상 모델 (힉스필드)</small><select id="vModel" aria-label="영상 모델"></select></label>
       </div>
       <p class="hint" id="vNote"></p>
       <div class="credit" data-step="video"></div>
+      </div>
       <div class="scenes" id="grid5"></div>
       <div class="actions"><button class="btn" id="btnJoin">🎞 장면 영상 이어 붙이기</button></div>
       <div id="final"></div>

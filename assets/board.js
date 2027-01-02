@@ -110,6 +110,8 @@ function renderCredit() {
 
 async function runStep(step, el, e) {
   ripple(e);
+  const free = step === "video" && FREE && freeApp(makeApp());
+  if (free) return freeStart(free);
   if (dirty) await save();
   const cap = +el.querySelector("input[type=number]").value;
   const confirm = el.querySelector("input[type=checkbox]").checked;
@@ -150,6 +152,7 @@ function renderMotion() {
   const ready = B.scenes.some((s) => s.blockout);
   $("#btnFinal").disabled = !ready;
   $("#btnFinal").title = ready ? "힉스필드 밑그림 → 장면 이미지 → 영상 → 이어 붙이기를 한 번에 (크레딧)" : "먼저 덩어리 모션을 만들어 주세요";
+  if (FREE && ready) renderFinalButton(makeApp());
 }
 
 async function runMotion(draft, e) {
@@ -161,6 +164,8 @@ async function runMotion(draft, e) {
 
 async function runFinal(e) {
   ripple(e);
+  const free = FREE && freeApp(makeApp());
+  if (free) return freeStart(free); // 🆓 앱을 골랐으면 힉스필드 크레딧을 묻지 않고 그 앱의 무료 몫으로
   if (dirty) await save();
   const cap = +$("#fCap").value, ok = $("#fOk").checked;
   if (!ok) return toast("처음 한 번은 「크레딧 사용을 허락합니다」에 체크해 주세요 — 이 보드에서 기억해요");
@@ -230,7 +235,7 @@ async function init() {
   OPT = await api("/api/board/options");
   $("#vModel").innerHTML = OPT.video_models.map((m) => `<option value="${m.id}">${esc(m.label)}${m.id === OPT.default_video_model ? " — 기본" : ""}</option>`).join("");
   $("#imgModel").textContent = OPT.image_model;
-  $("#vModel").onchange = () => { vNote(); if (B) post("/api/board/save", { slug: B.slug, video_model: $("#vModel").value }).then((b) => (B = b)); };
+  $("#vModel").onchange = () => { vNote(); if (B && FREE) renderFree(); if (B) post("/api/board/save", { slug: B.slug, video_model: $("#vModel").value }).then((b) => (B = b)); };
   document.querySelectorAll("#tabs [role=tab]").forEach((b) => (b.onclick = () => {
     if (!B && !["0", "1"].includes(b.dataset.tab)) return toast("먼저 장면표를 만들어 주세요");
     tab(b.dataset.tab);
