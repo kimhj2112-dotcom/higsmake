@@ -131,4 +131,7 @@
 .app.is-on { border-color: var(--yellow); }
 .app .on-tag { font-size: 12px; font-weight: 600; color: var(--yellow); }
 #makeApps3 { margin: 8px 0 4px; }
+#freeOk3:empty { display: none; }
+.f-opts .free-ok { flex: 1 1 100%; font-size: 15px; }
+.free-ok input { flex: none; width: 20px; height: 20px; }
 #finalOpts[hidden], #higgsVideo[hidden] { display: none; }

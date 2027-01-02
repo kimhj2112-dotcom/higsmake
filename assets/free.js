@@ -1,5 +1,5 @@
 // 🆓 무료 크레딧으로 만들기 — ③ · ⑤ 탭이 같은 「만들 앱」을 쓴다 (tools/free_apps.py)
-// 무료 앱을 고르면 🎬 · ▶ 버튼이 그 앱의 무료 몫으로 만든다 — 힉스필드 크레딧 체크를 묻지 않는다.
+// 무료 앱을 고르면 🎬 · ▶ 버튼이 그 앱의 무료 몫으로 만든다 — 힉스필드 체크 대신 「<앱> 무료 크레딧 사용을 허락합니다」 를 묻는다.
 // 앱마다 따로 켜고 시작 시각을 정하면, 이 PC 의 서버가 날마다 그 앱의 하루 무료 몫씩 이어서 만든다.
 let FREE = null;       // /api/board/free
 const HIGGS = "higgsfield";
@@ -33,6 +33,19 @@ function pickApp(id) {
   renderFree();
 }
 
+// 무료 크레딧 사용 허락 — 보드 · 앱마다 기억. 날마다 자동이 켜져 있으면 이미 허락한 것, 체크를 풀면 자동도 끈다.
+const freeOkKey = (a) => `higsmake.freeOk.${B.slug}.${a.id}`;
+const freeOk = (a) => !!a.daily?.on || localStorage.getItem(freeOkKey(a)) === "1";
+const freeOkHTML = (a) => `<label class="ok free-ok"><input type="checkbox" class="freeOk" ${freeOk(a) ? "checked" : ""}> <span>${esc(a.name)} 무료 크레딧 사용을 허락합니다 <small>(하루 무료 ${a.daily_free} ${esc(a.unit)} 안에서만 · 날마다 자동 포함 · 충전·구독은 안 함 · 이 보드에서 기억)</small></span></label>`;
+function bindFreeOk(a) {
+  document.querySelectorAll(".freeOk").forEach((el) => (el.onchange = () => {
+    const ok = el.checked;
+    if (ok) localStorage.setItem(freeOkKey(a), "1"); else localStorage.removeItem(freeOkKey(a));
+    document.querySelectorAll(".freeOk").forEach((x) => (x.checked = ok)); // ③ · ⑤ 탭을 같게
+    if (!ok && a.daily?.on) freePost({ app: a.id, on: false }, `허락을 풀어서 ${a.name} 자동 제작을 껐어요 — 이미 시작한 작업은 끝까지 해요`);
+  }));
+}
+
 function appCard(a, cur) {
   if (a.id === HIGGS) {
     return `<button type="button" role="radio" class="app" data-app="${HIGGS}" aria-checked="${cur === HIGGS}">
@@ -58,7 +71,7 @@ function bindCards(root) {
 function renderFree() {
   if (!B) return;
   if (!FREE) {
-    $("#freeApps").innerHTML = ""; $("#makeApps3").innerHTML = "";
+    $("#freeApps").innerHTML = ""; $("#makeApps3").innerHTML = ""; $("#freeOk3").innerHTML = "";
     $("#freeGo").innerHTML = `<p class="hint">무료 크레딧 앱을 불러오지 못했어요 — higsmake 서버를 껐다 켜 주세요.</p>`;
     $("#higgsVideo").hidden = false; $("#finalOpts").hidden = false;
     return;
@@ -69,7 +82,8 @@ function renderFree() {
   $("#finalOpts").hidden = free;
   renderFinalButton(cur);
   $("#freeGo").innerHTML = free ? freePanel(freeApp(cur)) : `<p class="hint">힉스필드로 만들어요 — 아래 「힉스필드로 만들기」에서 크레딧 한도를 정하고 「크레딧 사용」에 체크해 주세요. 무료로 만들려면 위에서 🆓 앱을 고르세요.</p>`;
-  if (free) bindPanel(freeApp(cur));
+  $("#freeOk3").innerHTML = free ? freeOkHTML(freeApp(cur)) : "";
+  if (free) { bindPanel(freeApp(cur)); bindFreeOk(freeApp(cur)); }
 }
 
 // ③ 🎬 버튼 — 무료 앱을 고르면 그 앱으로 (힉스필드 크레딧 안 씀)
@@ -98,6 +112,7 @@ function freePanel(a) {
       <button class="icon-btn big ${on ? "on" : ""}" id="btnFree" aria-pressed="${on}" ${on || next ? "" : "disabled"}><span class="ic" aria-hidden="true">🆓</span><b>${on ? `${esc(a.name)} 날마다 자동 제작 중 — 끄기` : `${esc(a.name)} 무료로 날마다 자동 제작`}</b>
         <small>${esc(a.model)} · 남은 ${p.todo}/${p.total}장면${p.days ? ` · 이 앱만으로 약 ${p.days}일` : ""} · 0원</small></button>
       <div class="f-opts">
+        ${freeOkHTML(a)}
         <label><small>${esc(a.name)} 날마다 시작 시각</small><select id="freeHour">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === hour ? "selected" : ""}>${h}시</option>`).join("")}</select></label>
         <label><small>클립당 ${esc(a.unit)} (${a.how})</small><input type="number" id="freeCost" min="1" step="1" value="${a.clip_cost}"></label>
         ${on && next && d.last !== today ? `<button class="btn" id="btnFreeNow">▶ 오늘 몫 지금 만들기</button>` : ""}
@@ -128,9 +143,13 @@ function bindPanel(a) {
 
 // 켜고 오늘 몫을 바로 시작 (③ 🎬 · ⑤ 🆓 버튼 둘 다)
 async function freeStart(a) {
+  if (!freeOk(a)) {
+    [...document.querySelectorAll(".freeOk")].find((x) => x.offsetParent)?.focus();
+    return toast(`「${a.name} 무료 크레딧 사용을 허락합니다」에 체크해 주세요 — 이 보드에서 기억해요`);
+  }
   if (dirty) await save();
   const hour = +($("#freeHour")?.value ?? a.daily?.hour ?? FREE.default_hour);
-  await freePost({ app: a.id, on: true, hour, now: true });
+  await freePost({ app: a.id, on: true, hour, now: true, confirm: true });
 }
 
 async function freePost(body, msg) {

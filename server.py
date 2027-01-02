@@ -41,7 +41,7 @@ API
   POST /api/board/sketch     {"slug", "credit_cap", "confirm": true}   힉스필드 밑그림 도구로 장면별 덩어리 밑그림 (크레딧)
   POST /api/board/image      {"slug", "credit_cap", "confirm": true}   Nano Banana 3 로 실제 장면 이미지 (크레딧)
   POST /api/board/video      {"slug", "model", "credit_cap", "confirm": true}  고른 모델로 장면 영상 (크레딧)
-  POST /api/board/free       {"slug", "app", "on", "hour", "now"?}  🆓 앱마다 날마다 무료 크레딧으로 장면 영상 (힉스필드 안 씀 · tools/free_apps.py)
+  POST /api/board/free       {"slug", "app", "on", "hour", "now"?, "confirm"}  🆓 앱마다 날마다 무료 크레딧으로 장면 영상 (힉스필드 안 씀 · tools/free_apps.py)
   POST /api/board/free-cost  {"slug", "app", "value"}     클립 하나의 값 고치기        GET /api/board/free?slug=   앱 · 오늘 몫 · 켜짐
   POST /api/board/join       {"slug"}                      장면 영상 이어 붙이기 → final.mp4
   PUT  /api/board/file?slug=&stage=sketch|image|video&scene=N&name=  (본문 = 파일)  손으로 만든 결과 넣기
@@ -412,7 +412,7 @@ def job_failed(job_id):
 
 def free_set(b):
     """앱 하나를 켜고 끈다 — 켜면 오늘 몫을 바로 시작하고, 내일부터는 free_tick 이 그 앱의 시각에 이어서 한다.
-    무료 크레딧만 쓰므로 힉스필드처럼 「크레딧 사용」 체크를 받지 않는다 (구매 · 충전 · 구독은 지시서가 막는다)."""
+    처음 켤 때는 「무료 크레딧 사용을 허락합니다」 체크(confirm)가 있어야 한다 (구매 · 충전 · 구독은 지시서가 막는다)."""
     slug = b["slug"]
     try:
         c = free_apps.cfg(b.get("app") or free_apps.DEFAULT_APP)
@@ -435,6 +435,8 @@ def free_set(b):
         return 400, {"error": "먼저 ③ 탭에서 무료 덩어리 모션(또는 참고 그림)을 만들어 주세요"}
     with lock:
         old = free_apps.daily(slug).get(app, {})
+        if not old.get("on") and b.get("confirm") is not True:
+            return 400, {"error": f"「{c['name']} 무료 크레딧 사용을 허락합니다」에 체크해 주세요"}
         free_apps.set_daily(slug, app, on=True, hour=hour, since=old.get("since") if old.get("on") else free_apps.now())
     if old.get("on") and not b.get("now"):  # 이미 켜져 있음 → 시작 시각만 바꿈
         return 200, {"note": f"{c['name']} 시작 시각을 {hour}시로 바꿨어요"}
